@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["Wrap"],"mod":["GenericBindings","SpeechSynthesisUtterance_Binding"],"trait":["SpeechSynthesisUtteranceMethods"]};

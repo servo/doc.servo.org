@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["blocks_for_bits","match_words"],"type":["MatchWords"]};

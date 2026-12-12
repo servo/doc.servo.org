@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["Wrap"],"mod":["ExtendableCookieChangeEvent_Binding","GenericBindings"],"trait":["ExtendableCookieChangeEventMethods"],"type":["ExtendableCookieChangeEventInit"]};

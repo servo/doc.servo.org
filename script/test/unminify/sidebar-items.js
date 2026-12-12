@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["create_output_file_in_directory","substitute_with_local_script"]};

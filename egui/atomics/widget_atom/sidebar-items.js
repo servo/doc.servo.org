@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"struct":["AllocatedWidgetAtom","SizedWidgetAtom","WidgetAtom","WidgetAtomResponse"],"type":["AllocatedAtomLayout","AtomLayout","AtomLayoutResponse","SizedAtomLayout"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["accesskit_set_text_request","check_for_mutating_key_press","default_align","events","insert_replacing_selection","mask_if_password"],"struct":["EventsOptions","TextEdit"],"type":["LayouterFn"]};

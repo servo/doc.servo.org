@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["PointerId"],"mod":["markers"],"trait":["Marker"]};

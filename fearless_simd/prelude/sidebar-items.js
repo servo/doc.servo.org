@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"trait":["Bytes","ExtractToken","MaskNarrow","MaskWiden","Select","Simd","SimdBase","SimdCombine","SimdCvtFloat","SimdCvtTruncate","SimdElement","SimdFloat","SimdFloatElement","SimdFrom","SimdInt","SimdIntElement","SimdIntWiden","SimdInterleaved","SimdInto","SimdMask","SimdNarrow","SimdSplit","SimdWiden"]};

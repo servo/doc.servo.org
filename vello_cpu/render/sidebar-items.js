@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["PixelFormat"],"struct":["ImageRegistry","RasterizerSettings","RenderContext","RenderSettings","Resources"],"type":["TargetInit"]};

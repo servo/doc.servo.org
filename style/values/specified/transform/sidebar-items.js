@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["AllowUnitlessPerspective","OriginComponent","TransformBox"],"struct":["ScaleFactor"],"type":["Rotate","Scale","Transform","TransformOperation","TransformOrigin","Translate"]};

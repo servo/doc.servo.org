@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["combo_box_dyn","paint_default_icon"],"struct":["ComboBox"],"type":["IconPainter"]};

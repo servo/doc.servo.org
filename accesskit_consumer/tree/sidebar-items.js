@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"struct":["InternalChanges","ShortNodeList","SubtreeState","Tree","TreeIndex","TreeIndexMap","TreeState"],"trait":["ChangeHandler"]};

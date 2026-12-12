@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["HEEA_MAX_INDEX"],"fn":["clamp_integer","read_le_u64_into"],"macro":[["impl_from_unsigned_for_half_width_scalar",1]],"struct":["HalfWidthScalar","Scalar"],"type":["UnpackedScalar"]};

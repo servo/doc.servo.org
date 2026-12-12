@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_GLYPH_SIZE","SYNTHETIC_TOFU_KEY"],"enum":["MissingGlyphPolicy"],"fn":["synthetic_tofu"],"struct":["Fonts","FontsImpl","FontsView","ViewportGalleyCache","ViewportKey"]};

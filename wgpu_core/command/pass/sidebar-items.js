@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["change_pipeline_layout","flush_bindings_helper","insert_debug_marker","pop_debug_group","push_debug_group","set_bind_group","validate_immediates_alignment","write_timestamp"],"struct":["BindGroupIndexOutOfRange","ImmediateState","MissingPipeline","PassState"]};

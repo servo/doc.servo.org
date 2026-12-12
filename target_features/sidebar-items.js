@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["CPUS","CURRENT_TARGET","FEATURES"],"enum":["Architecture"],"fn":["str_eq"],"mod":["docs","simd"],"struct":["Feature","FeaturesIter","Target","UnknownCpu","UnknownFeature"],"trait":["SimdType"]};

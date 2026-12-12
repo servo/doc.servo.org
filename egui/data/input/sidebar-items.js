@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["dropped_file","event","event_filter","hovered_file","ime_event","keyboard_shortcut","modifier_names","modifiers","mouse_wheel_source","mouse_wheel_unit","pointer_button","raw_input","safe_area_insets","touch","viewport_info"]};

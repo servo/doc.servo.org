@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["PLACE_AFTER_CREATION"],"fn":["clamp_pos_to_monitors","find_active_monitor","is_x11","monitor_rect_px"],"struct":["WindowGeometry","WindowSettings"]};

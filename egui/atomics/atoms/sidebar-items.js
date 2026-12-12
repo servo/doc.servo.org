@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"macro":[["all_the_atoms",1]],"struct":["Atoms"],"trait":["IntoAtoms"]};

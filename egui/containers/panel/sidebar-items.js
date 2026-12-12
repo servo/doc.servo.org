@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["PanelSide"],"fn":["animate_expansion","clamp_to_range","resize_widget_id"],"struct":["CentralPanel","Panel","PanelState"]};

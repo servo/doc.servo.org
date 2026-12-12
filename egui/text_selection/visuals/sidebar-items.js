@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["paint_cursor_end","paint_ime_preedit_text_visuals","paint_text_cursor","paint_text_selection","paint_underlines"],"struct":["RowVertexIndices"]};

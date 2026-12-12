@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["extend_panic"],"macro":[["panic_oob",1]],"struct":["ArrayVec","Drain","IntoIter","WritebackGuard"]};

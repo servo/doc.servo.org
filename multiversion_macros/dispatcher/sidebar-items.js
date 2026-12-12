@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["DispatchMethod"],"fn":["feature_fn_name","unsafe_fn_safe_block"],"struct":["Dispatcher"]};

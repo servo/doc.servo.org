@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["FloatType"],"fn":["parse_impl"],"macro":[["impl_from_float_literal",1]],"mod":["sealed"],"struct":["FloatLit"],"trait":["FromFloatLiteral"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["should_cache_each_paragraph_individually"],"struct":["CachedGalley","GalleyCache"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["ImageSource","Paint","TextureRegion","TintMode"],"struct":["ImageId","IndexedPaint","PremulColor","Tint"],"type":["Color","Image","PaintType"]};

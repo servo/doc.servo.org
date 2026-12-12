@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["local_storage_origin","storage_shed"],"struct":["ClientStorageThread"],"trait":["ClientStorageThreadFactory"]};

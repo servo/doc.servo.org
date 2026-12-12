@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["atom","atom_ext","atom_kind","atoms","container_atom","sized_atom","sized_atom_kind","widget_atom"]};

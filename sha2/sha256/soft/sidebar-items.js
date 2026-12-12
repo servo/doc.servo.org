@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["ch","maj","sig0","sig1","sum0","sum1"],"mod":["unroll"]};

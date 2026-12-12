@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["DefineDOMInterface","GetProtoObject","Wrap"],"mod":["SpeechSynthesisUtterance_Binding"],"trait":["SpeechSynthesisUtteranceMethods"]};

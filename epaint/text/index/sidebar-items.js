@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"macro":[["impl_text_index",1]],"struct":["ByteIndex","CharIndex"],"trait":["ByteRangeExt","CharRangeExt"],"type":["ByteRange","CharRange"]};

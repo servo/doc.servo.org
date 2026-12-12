@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["MapMode"],"struct":["BufferDescriptor","BufferTransition","BufferUsages","BufferUsagesBits","BufferUsagesWGPU","BufferUsagesWebGPU","BufferUses"]};

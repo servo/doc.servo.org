@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["Advance","ClipShape","OverlapRelationship","RawClip","Region"],"fn":["first_strip_at_or_after","flush_strip","intersect","intersect_impl","should_create_new_strip","start_strip"],"struct":["ClipContext","ClipData","ClipFrame","ClipRef","ClipState","FillRegion","Overlap","PathDataRef","RowIterator","StripRegion","StripState"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["EventKind"],"fn":["report_depth_error"],"struct":["Event","RecursionGuard","ValidateWhitespace"],"trait":["EventReceiver"]};

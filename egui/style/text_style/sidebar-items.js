@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["FontSelection","TextStyle"],"fn":["default_text_styles","font_tweak_ui","text_styles_ui"],"struct":["CodeVisuals","ImeComposition","TextCursorStyle"]};

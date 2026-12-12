@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["ACCESSIBLE_PATH_PREFIX","CACHE_PATH","ROOT_PATH"],"enum":["ObjectId"],"fn":["cache_path"]};

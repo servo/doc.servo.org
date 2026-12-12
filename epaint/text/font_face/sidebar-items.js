@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["GlyphIdResolution"],"fn":["render_settings","same_location"],"struct":["DependentFontData","FontCell","FontFace","GlyphInfo","ShapedGlyph","VelloPen"]};

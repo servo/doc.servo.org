@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["RayTracingPassErrorInner","TraceRayError"],"fn":["encode_ray_tracing_pass","max_trace_rays_dimensions","set_pipeline","shader_binding_table","trace_rays","trace_rays_indirect"],"struct":["RayTracingPass","RayTracingPassDescriptor","RayTracingPassError","State"],"type":["RayTracingBasePass"]};

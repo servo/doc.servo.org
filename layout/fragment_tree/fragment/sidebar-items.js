@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["CumulativeContentRectCalculation","Fragment"],"struct":["CollapsedBlockMargins","CollapsedMargin","FragmentChildren","IFrameFragment","ImageFragment","LayoutRootFragment","TextFragment","WithLogicalRect"],"type":["FragmentAndLogicalRect"]};

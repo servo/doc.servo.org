@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["seal"],"trait":["Bytes","ExtractToken","MaskNarrow","MaskWiden","Select","SimdCombine","SimdCvtFloat","SimdCvtTruncate","SimdElement","SimdFloatElement","SimdFrom","SimdIntElement","SimdIntWiden","SimdInterleaved","SimdInto","SimdNarrow","SimdSplit","SimdWiden"]};

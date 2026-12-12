@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["BETWEEN_LOADS_TIMEOUT"],"enum":["SharedWorkerEvent"],"struct":["Connection","SharedWorkerManager","Worker","WorkerKey"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["Handle"],"fn":["nearer_handle"],"struct":["RangeSlider"]};

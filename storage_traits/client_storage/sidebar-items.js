@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["BucketMode","ClientStorageThreadMessage","StorageIdentifier","StorageType"],"struct":["ClientStorageThreadHandle","StorageKey","StorageProxyMap"]};

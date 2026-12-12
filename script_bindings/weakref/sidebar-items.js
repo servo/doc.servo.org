@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["downgrade_erased"],"struct":["WeakRef"],"trait":["WeakReferenceable"]};

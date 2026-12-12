@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["activate_adapter","app_name","bus_after_status_change","deactivate_adapter","get_or_init_app_context","get_or_init_messages","process_adapter_message","run_event_loop","sync_adapters"],"static":["APP_CONTEXT","MESSAGES"],"struct":["AdapterEntry"]};

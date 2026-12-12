@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_KERNEL_SIZE"],"enum":["DecimationAxes"],"fn":["compute_gaussian_kernel","decimation_levels","plan_decimated_blur","transform_blur_params"],"struct":["DecimationSizer","GaussianBlur"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["id_source"],"struct":["Id"],"trait":["AsId"],"type":["IdMap","IdSet"]};

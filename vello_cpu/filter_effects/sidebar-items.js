@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["ColorChannel","CompositeOperator","CompoundFilter","EdgeMode","FilterEffect","FilterFunction","FilterInput","FilterPrimitive","FilterSource","LightSource","MorphologyOperator","TransferFunction","TurbulenceType"],"mod":["kernels","matrices"],"struct":["ConvolutionKernel","Filter","FilterGraph","FilterId","FilterInputs"],"type":["BlendMode"]};
