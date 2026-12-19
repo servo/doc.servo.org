@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["ResourceType"],"mod":["bmpdepth","icondir","image","macros","restype"],"struct":["IconDir","IconDirEntry","IconImage"]};

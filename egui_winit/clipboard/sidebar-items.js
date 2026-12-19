@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["arboard_from_color_image","color_image_from_arboard","init_arboard","init_smithay_clipboard","is_expected_content_absence"],"struct":["Clipboard"]};

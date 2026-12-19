@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["application_cache_item","cache_item","cache_item_for_node","object_ref"],"struct":["CacheInterface"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["ROOT"],"mod":["class_name","classes","has_classes"],"struct":["ClassName","Classes"],"trait":["HasClasses"]};

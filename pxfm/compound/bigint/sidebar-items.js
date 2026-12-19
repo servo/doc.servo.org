@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["LIMBS","MINUS_ONE"],"enum":["Offset"],"fn":["checked_pow_u128","dyadic_to_f32","huge","pow_offset","pow_offset_u128"],"struct":["Big"]};

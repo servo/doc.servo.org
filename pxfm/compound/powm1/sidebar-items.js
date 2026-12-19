@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DYADIC_ONE","EXPM1_LOWER"],"fn":["expm1_dyadic","expm1_dyadic_f64","expm1_poly","f_powm1","pow_exact_dyadic","powm1_accurate","powm1_edge","powm1_exact","powm1_expm1_core","powm1_odd","powm1_powi","powm1_slow","powm1_special"],"static":["ERR_SLOPE","EXPM1_TAYLOR","LOG_ERR"]};

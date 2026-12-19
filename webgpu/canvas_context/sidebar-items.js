@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["StagingBuffer"],"fn":["image_data","stride"],"struct":["Buffer","ContextData","MappedBuffer","PresentationStagingBuffer","WebGpuExternalImages"],"type":["ResolvedContextConfiguration","ResolvedPendingTexture","WebGpuExternalImageMap"]};

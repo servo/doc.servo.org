@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["request_matches_cached_item"],"struct":["CacheStorageThread","MemCacheStorageEngine","PendingCacheOperation","RequestResponseList"],"trait":["CacheStorageEngine","CacheStorageThreadFactory"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["main_cross_axis","main_cross_rect","main_cross_vec"],"macro":[["shared_container_builders",1]],"struct":["ContainerAtom","SizedContainerAtom"],"type":["CustomRects"]};

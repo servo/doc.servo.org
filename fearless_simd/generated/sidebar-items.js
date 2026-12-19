@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"macro":[["with_fallback",1]],"mod":["avx2","avx512","ops","simd_trait","simd_types","sse2","sse4_2"]};

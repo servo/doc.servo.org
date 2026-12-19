@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"macro":[["implement_allocator",1]],"struct":["CombiningAllocator"],"trait":["Allocator","BrotliAlloc"]};

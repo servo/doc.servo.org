@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["cotf_fma_impl","cotf_gen_impl","f_cotf"],"static":["COTF_EXCEPTIONS_FMA","COTF_EXCEPTIONS_NO_FMA"]};

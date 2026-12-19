@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["compound_m1_core","compound_m1_midpoint","compound_m1_slow","compound_m1_tiny","f_compound_m1"],"static":["ERR_SLOPE"]};

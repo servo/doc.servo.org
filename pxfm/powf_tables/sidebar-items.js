@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"static":["EXP2_MID_LO_CORRECTION","LOG2_R2_DD","LOG2_R_TD","POWF_R2"]};

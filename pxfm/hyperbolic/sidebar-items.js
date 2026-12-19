@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["acosh_dyadic","asinh_dyadic","atanh_dyadic","dd_near_boundary","log_of_dyadic","sinh_cosh_dyadic","sqrt_dyadic","tanh_dyadic"],"mod":["acosh","acoshf","asinh","asinhf","atanh","atanhf","cosh","coshf","sinh","sinhf","tanh","tanhf"],"struct":["FmaHypBackend","GenHypBackend"],"trait":["HypBackend"]};

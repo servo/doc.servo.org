@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["mul_add_precise_f32x4","mul_add_precise_f64x2"],"trait":["ScalarExt"]};

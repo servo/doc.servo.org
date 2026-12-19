@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["cot_fma_impl","cot_gen_impl","cot_small_accurate","f_cot"]};

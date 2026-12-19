@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["handle_storage_manager_request"]};

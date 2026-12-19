@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["cos_accurate","cos_accurate_near_zero","cos_fma_impl","cos_gen_impl","f_cos","f_sin","get_sin_k_rational","range_reduction_small","range_reduction_small_b","sin_accurate","sin_accurate_near_zero","sin_fma_impl","sin_gen_impl","sincos_eval","sincos_eval_b"],"struct":["SinCos"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["Event"],"fn":["local_storage_origin","storage_shed"],"mod":["connection","origin","storage_manager"],"struct":["ClientStorageThread"],"trait":["ClientStorageThreadFactory"],"type":["ConnectionEvent"]};

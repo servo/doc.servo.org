@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["get","maybe_insert","purge"],"static":["SOURCE_MAP"]};

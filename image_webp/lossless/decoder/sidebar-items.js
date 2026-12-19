@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["ALPHA","ALPHABET_SIZE","BLUE","DIST","GREEN","HUFFMAN_CODES_PER_META_CODE","NUM_TRANSFORM_TYPES","RED"],"fn":["subsample_size"],"mod":["huffman","reverse_transform"],"struct":["BitReader","ColorCache","HuffmanInfo","LosslessDecoder"],"type":["HuffmanCodeGroup"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["PathType"],"fn":["cw_signed_area","fill_closed_path","fill_closed_path_with_uv","mul_color","rotate_band_point","stroke_and_fill_path","stroke_path","triangulate_band_outline","triangulate_convex_path"],"mod":["path","precomputed_vertices"],"struct":["BandRuns","Path","PathPoint","TessellationOptions","Tessellator"],"type":["FillTriangulation"]};

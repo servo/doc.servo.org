@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["SharedWorkerClientMessage","SharedWorkerManagerMessage","SharedWorkerType"],"struct":["SharedWorkerConnect","SharedWorkerCreationData","SharedWorkerManagerSenders","SharedWorkerOptions"]};

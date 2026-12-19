@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["f_compound_rootn_m1","rootn_m1_special"]};

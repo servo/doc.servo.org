@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["HandleShape","NumericColorSpace"],"fn":["color_transfer_function_ui"],"struct":["Selection","Visuals"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["Pixels"],"fn":["premultiply_rgba8","premultiply_rgba8_impl","rgba_to_rgb","rgba_to_rgb_impl","unpremultiply_rgba8","unpremultiply_rgba8_impl"],"struct":["PixelMetadata","Pixmap","PixmapMut"]};

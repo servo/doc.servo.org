@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["create_a_new_auxiliary_browsing_context_and_document","create_a_new_browsing_context_and_document","create_a_new_top_level_browsing_context_and_document"],"struct":["InitialBrowsingContextDetails"]};

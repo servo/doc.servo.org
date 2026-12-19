@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["ColorMixKind","GenericColor","GenericColorOrAuto"],"struct":["GenericCaretColor","GenericColorMix","GenericColorMixItem","GenericLightDark"]};

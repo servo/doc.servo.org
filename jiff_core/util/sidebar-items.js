@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["MaybeStaticSliceKind","SmallStrKind"],"mod":["crc32"],"struct":["ArrayStr","MaybeStaticSlice","SmallStr"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["ColorType","DecodingError","EncodingError","LoopCount","UpsamplingMethod"],"mod":["alpha_blending","decoder","encoder","extended","lossless","lossy","vp8"],"struct":["EncoderParams","WebPDecodeOptions","WebPDecoder","WebPEncoder"]};

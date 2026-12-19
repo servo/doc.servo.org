@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["map_or_ignoring_recoverable_error","zbus_error_is_unrecoverable"],"struct":["Bus"]};

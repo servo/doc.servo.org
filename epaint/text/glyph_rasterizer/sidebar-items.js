@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["has_emoji_presentation"],"struct":["GlyphBitmap","GlyphRasterizer","GlyphRasterizerRequest","RasterizedGlyph"],"type":["RasterizeFn"]};

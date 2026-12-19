@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["ScriptFetchPriority"],"fn":["active_script_fetch_info"],"struct":["BaseScript","ScriptFetchOptions"]};

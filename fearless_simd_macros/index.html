@@ -1,0 +1,133 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Fearless SIMD macros"><title>fearless_simd_macros - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-0c87338a.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="fearless_simd_macros" data-themes="" data-resource-suffix="" data-rustdoc-version="1.99.1 (58cf8f9c3 2026-10-13)" data-channel="1.99.1" data-search-js="search-cf4fc35e.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-170eb4bf.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="../crates.js"></script><script defer src="../static.files/main-417ebf0a.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-9f56287d.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc mod crate"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Crate fearless_simd_macros</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../fearless_simd_macros/index.html">fearless_<wbr>simd_<wbr>macros</a><span class="version">0.1.0</span></h2></div><div class="sidebar-elems"><ul class="block"><li><a id="all-types" href="all.html">All Items</a></li></ul><section id="rustdoc-toc"><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#fearless-simd-macros" title="Fearless SIMD macros">Fearless SIMD macros</a><ul><li><a href="#accepted-functions" title="Accepted functions">Accepted functions</a></li><li><a href="#execution-boundaries-and-captures" title="Execution boundaries and captures">Execution boundaries and captures</a></li><li><a href="#minimum-supported-rust-version" title="Minimum supported Rust version">Minimum supported Rust version</a></li></ul></li></ul><h3><a href="#structs">Crate Items</a></h3><ul class="block"><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#functions" title="Functions">Functions</a></li><li><a href="#attributes" title="Attribute Macros">Attribute Macros</a></li></ul></section><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1>Crate <span>fearless_<wbr>simd_<wbr>macros</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/fearless_simd_macros/lib.rs.html#4-619">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="fearless-simd-macros"><a class="doc-anchor" href="#fearless-simd-macros">§</a>Fearless SIMD macros</h2>
+<p>This crate provides the <code>#[simd]</code> attribute for
+<a href="https://crates.io/crates/fearless_simd"><code>fearless_simd</code></a>. It is versioned
+separately so that the macro can evolve without adding a procedural-macro
+dependency to <code>fearless_simd</code> itself.</p>
+<p>Add both packages from crates.io to your <code>Cargo.toml</code>:</p>
+<div class="example-wrap"><pre class="language-toml"><code>[dependencies]
+fearless_simd = &quot;1.0&quot;
+fearless_simd_macros = &quot;0.1&quot;</code></pre></div>
+<p>The library must be in scope as <code>fearless_simd</code> in the module containing the
+annotated function. The dependency declaration above makes that name available
+automatically. <code>fearless_simd</code> 1.0 or later is required.</p>
+<p>Apply <code>#[simd]</code> to a function whose first argument carries its SIMD token:</p>
+
+<div class="example-wrap ignore"><a href="#" class="tooltip" title="This example is not tested">ⓘ</a><pre class="rust rust-example-rendered"><code><span class="kw">use </span>fearless_simd::prelude::<span class="kw-2">*</span>;
+<span class="kw">use </span>fearless_simd_macros::simd;
+
+<span class="attr">#[simd]
+</span><span class="kw">fn </span>double_u32s&lt;S: Simd&gt;(simd: S, values: <span class="kw-2">&amp;mut </span>[u32]) {
+    <span class="kw">let </span><span class="kw-2">mut </span>chunks = values.chunks_exact_mut(S::u32s::LEN);
+    <span class="kw">for </span>chunk <span class="kw">in </span><span class="kw-2">&amp;mut </span>chunks {
+        <span class="kw">let </span>value = S::u32s::from_slice(simd, chunk);
+        (value * <span class="number">2</span>).store_slice(chunk);
+    }
+    <span class="kw">for </span>value <span class="kw">in </span>chunks.into_remainder() {
+        <span class="kw-2">*</span>value <span class="kw-2">*</span>= <span class="number">2</span>;
+    }
+}</code></pre></div>
+<p>Conceptually, the macro expands the body to:</p>
+
+<div class="example-wrap ignore"><a href="#" class="tooltip" title="This example is not tested">ⓘ</a><pre class="rust rust-example-rendered"><code><span class="kw">fn </span>double_u32s&lt;S: Simd&gt;(simd: S, values: <span class="kw-2">&amp;mut </span>[u32]) {
+    ExtractToken::token(<span class="kw-2">&amp;</span>simd).vectorize(
+        <span class="attr">#[inline(always)]
+        </span>|| {
+            <span class="comment">// Original body.
+        </span>},
+    )
+}</code></pre></div>
+<p>The actual implementation is more involved, because arguments captured by the
+closure are passed as a struct and are often stored on the stack instead of
+being passed in registers, which incurs some overhead. We avoid that overhead
+by expanding into a more verbose but slightly more optimal code.</p>
+<p>Vectors and masks already carry their token, so they do not need a separate
+token argument. Both fixed-width and native-width types work:</p>
+
+<div class="example-wrap ignore"><a href="#" class="tooltip" title="This example is not tested">ⓘ</a><pre class="rust rust-example-rendered"><code><span class="kw">use </span>fearless_simd::{f32x4, prelude::<span class="kw-2">*</span>};
+<span class="kw">use </span>fearless_simd_macros::simd;
+
+<span class="attr">#[simd]
+</span><span class="kw">fn </span>double&lt;S: Simd&gt;(value: f32x4&lt;S&gt;) -&gt; f32x4&lt;S&gt; {
+    value + value
+}
+
+<span class="attr">#[simd]
+</span><span class="kw">fn </span>double_native&lt;S: Simd&gt;(value: S::f32s) -&gt; S::f32s {
+    value + value
+}</code></pre></div>
+<p>User-defined wrappers can implement the public <code>ExtractToken</code> trait. They do
+not need to implement <code>Copy</code> or any of the vector operation traits:</p>
+
+<div class="example-wrap ignore"><a href="#" class="tooltip" title="This example is not tested">ⓘ</a><pre class="rust rust-example-rendered"><code><span class="kw">use </span>fearless_simd::{f32x4, prelude::<span class="kw-2">*</span>};
+<span class="kw">use </span>fearless_simd_macros::simd;
+
+<span class="comment">// Four consecutive audio samples, processed together.
+</span><span class="kw">struct </span>AudioSamples&lt;S: Simd&gt;(f32x4&lt;S&gt;);
+
+<span class="kw">impl</span>&lt;S: Simd&gt; ExtractToken <span class="kw">for </span>AudioSamples&lt;S&gt; {
+    <span class="kw">type </span>S = S;
+
+    <span class="attr">#[inline]
+    </span><span class="kw">fn </span>token(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; S {
+        <span class="self">self</span>.<span class="number">0</span>.token()
+    }
+}
+
+<span class="attr">#[simd]
+</span><span class="kw">fn </span>apply_gain&lt;S: Simd&gt;(samples: AudioSamples&lt;S&gt;, gain: f32) -&gt; AudioSamples&lt;S&gt; {
+    AudioSamples(samples.<span class="number">0 </span>* gain)
+}</code></pre></div><h3 id="accepted-functions"><a class="doc-anchor" href="#accepted-functions">§</a>Accepted functions</h3>
+<p>The first typed parameter after an optional <code>self</code> receiver is treated as the
+SIMD token carrier. Its type must implement <code>fearless_simd::ExtractToken</code>;
+tokens, vectors, masks, and shared or mutable references to carriers are supported.</p>
+<p>An unused carrier may be written as <code>_: S</code>; the macro gives it a
+private hygienic binding. Destructured and <code>binding @ pattern</code>
+parameters are not supported for the carrier. Neither <code>#[cfg]</code> nor <code>#[cfg_attr]</code>
+may be placed on that parameter.</p>
+<p>The macro accepts synchronous free functions, inherent methods, trait
+implementation methods, and default trait methods. Generic parameters, <code>where</code>
+clauses, return types, <code>unsafe</code>, and non-variadic <code>extern</code> ABIs are preserved.</p>
+<p><code>async</code>, <code>const</code>, variadic, bodyless, and specialization <code>default fn</code>
+functions are rejected. The attributes <code>#[track_caller]</code>, <code>#[unsafe(naked)]</code>,
+and <code>#[instruction_set]</code> are also rejected because moving the body into a
+closure would invalidate their semantics or body requirements.
+Other attributes are preserved.</p>
+<p>A trait’s <code>#[track_caller]</code> attribute is inherited by its implementations, but
+is not present in the implementation method’s token stream when this macro
+runs. Applying <code>#[simd]</code> to an implementation of a trait method declared with
+<code>#[track_caller]</code> is therefore unsupported even though the macro cannot
+diagnose it.</p>
+<h3 id="execution-boundaries-and-captures"><a class="doc-anchor" href="#execution-boundaries-and-captures">§</a>Execution boundaries and captures</h3>
+<p>The macro calls <code>ExtractToken::token(&amp;first_argument)</code> exactly once, before
+entering the selected SIMD context, then forwards the original argument to the
+body. This borrows the carrier without copying it. Custom <code>token()</code>
+implementations should be cheap and must not assume the caller already has the
+token’s target features enabled. An inherent method named <code>token</code> is ignored.</p>
+<p>Only work performed while the function body is executing is covered by the
+SIMD context. Code inside a returned future, closure, or lazy iterator runs
+later and is not covered. Named helper functions do not inherit the enabled
+target features; make them inlineable or annotate their own SIMD-generic body.
+Recursive calls enter the dispatcher again.</p>
+<p>The original body becomes an always-inline <code>FnOnce</code> closure with explicit
+parameters. Receivers and parameters carrying <code>#[cfg]</code> or <code>#[cfg_attr]</code> remain
+captures, preserving their existing semantics and uses inside nested macros.
+These captures can still require memory when a helper remains out of line.
+Rust infers their capture modes from how the body uses them. As with any closure
+conversion, the destruction order of captured values is not a stable
+substitute for function-parameter destruction order. Avoid relying on the
+relative drop order of by-value parameters with observable destructors in a
+<code>#[simd]</code> function.</p>
+<p>The extracted token must implement the library’s <code>Simd</code> trait, as required by
+<code>ExtractToken::S</code>. An <code>S: Simd</code> bound already implies <code>ExtractToken&lt;S = S&gt;</code>;
+<code>SimdBase&lt;S&gt;</code> and <code>SimdMask&lt;S&gt;</code> also imply <code>ExtractToken&lt;S = S&gt;</code>.
+The procedural macro invokes
+<code>fearless_simd::__fearless_simd_dispatch!</code>; the procedural-macro crate itself
+does not depend on <code>fearless_simd</code>. The library helper owns the unsafe calls
+and resolves all proof types through <code>$crate</code>, so a lookalike module cannot
+substitute counterfeit proof tokens when re-exporting that helper.
+Unknown future backends retain the existing <code>Simd::vectorize</code> path until the
+library helper is updated to generate entries for them.</p>
+<h3 id="minimum-supported-rust-version"><a class="doc-anchor" href="#minimum-supported-rust-version">§</a>Minimum supported Rust version</h3>
+<p>This version of <code>fearless_simd_macros</code> has been verified to compile with Rust
+1.89 and later. Future versions may increase this requirement.</p>
+</div></details><h2 id="structs" class="section-header">Structs<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.InferImplTrait.html" title="struct fearless_simd_macros::InferImplTrait">Infer<wbr>Impl<wbr>Trait</a><span title="Restricted Visibility">&nbsp;🔒</span> </dt></dl><h2 id="functions" class="section-header">Functions<a href="#functions" class="anchor">§</a></h2><dl class="item-table"><dt><a class="fn" href="fn.argument_binding.html" title="fn fearless_simd_macros::argument_binding">argument_<wbr>binding</a><span title="Restricted Visibility">&nbsp;🔒</span> </dt><dt><a class="fn" href="fn.expand.html" title="fn fearless_simd_macros::expand">expand</a><span title="Restricted Visibility">&nbsp;🔒</span> </dt><dt><a class="fn" href="fn.has_conditional_attributes.html" title="fn fearless_simd_macros::has_conditional_attributes">has_<wbr>conditional_<wbr>attributes</a><span title="Restricted Visibility">&nbsp;🔒</span> </dt><dt><a class="fn" href="fn.is_attribute.html" title="fn fearless_simd_macros::is_attribute">is_<wbr>attribute</a><span title="Restricted Visibility">&nbsp;🔒</span> </dt><dt><a class="fn" href="fn.reject_conditional_attributes.html" title="fn fearless_simd_macros::reject_conditional_attributes">reject_<wbr>conditional_<wbr>attributes</a><span title="Restricted Visibility">&nbsp;🔒</span> </dt><dt><a class="fn" href="fn.reject_unsupported_attributes.html" title="fn fearless_simd_macros::reject_unsupported_attributes">reject_<wbr>unsupported_<wbr>attributes</a><span title="Restricted Visibility">&nbsp;🔒</span> </dt><dt><a class="fn" href="fn.reject_unsupported_signature.html" title="fn fearless_simd_macros::reject_unsupported_signature">reject_<wbr>unsupported_<wbr>signature</a><span title="Restricted Visibility">&nbsp;🔒</span> </dt><dt><a class="fn" href="fn.validate_token_carrier.html" title="fn fearless_simd_macros::validate_token_carrier">validate_<wbr>token_<wbr>carrier</a><span title="Restricted Visibility">&nbsp;🔒</span> </dt></dl><h2 id="attributes" class="section-header">Attribute Macros<a href="#attributes" class="anchor">§</a></h2><dl class="item-table"><dt><a class="attr" href="attr.simd.html" title="attr fearless_simd_macros::simd">simd</a></dt><dd>Run a SIMD-generic function body with the token’s target features enabled.</dd></dl></section></div></main></body></html>

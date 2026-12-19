@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["CacheOperation","CacheOperationResponse","CacheStorageError","CacheStorageThreadMessage","CacheStorageThreadResponse"],"struct":["CacheQueryOptions","CacheStorageThreadHandle"],"type":["CacheHandle"]};

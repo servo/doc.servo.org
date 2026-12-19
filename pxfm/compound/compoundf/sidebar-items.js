@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["as_compoundf_special","compoundf_expf_poly","compoundf_log2p1","compoundf_log2p1_fast","exp2_fast","f_compoundf","log2p1_polyeval_1","log2p1_reduce"],"static":["COMPOUNDF_EXP2_T","COMPOUNDF_EXP2_U","LOG2P1_COMPOUNDF_INV","LOG2P1_COMPOUNDF_LOG2_INV"]};

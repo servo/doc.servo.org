@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DEFAULT_LG_QUANTUM","LG_QUANTUM"],"fn":["parse_lg_quantum"]};

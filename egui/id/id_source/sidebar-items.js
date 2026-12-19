@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_SOURCE_LEN","PURGE_THRESHOLD"],"fn":["end_pass","get","insert_child","insert_root","truncate"],"static":["GENERATION","SOURCE_MAP"],"struct":["Entry","SourceMap"]};

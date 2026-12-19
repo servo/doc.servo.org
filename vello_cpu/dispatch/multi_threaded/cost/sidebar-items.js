@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["COST_THRESHOLD"],"fn":["estimate_path_cost","estimate_render_task_cost","path_length_adjusted_cost"],"struct":["PathCostData"]};

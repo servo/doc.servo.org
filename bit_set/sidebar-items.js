@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["iter","local_prelude","set","util"],"struct":["BitSet","Difference","Intersection","Iter","SymmetricDifference","Union"],"trait":["BitBlock"]};

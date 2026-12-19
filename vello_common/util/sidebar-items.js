@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["extract_scales","f32_to_u8","into_fast_path_rect","is_axis_aligned","is_integer_translation","narrow","normalized_mul_u8","saturating_narrow","snap_down","strip_bbox","widen"],"mod":["private","unpremultiply"],"struct":["Pool","RetainVec"],"trait":["Clear","Div255Ext","RectExt"],"type":["VecPool"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"macro":[["default_fn",1]]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["byte_decode","byte_encode","pack","packing_bytes","unpack"],"trait":["ArraySize","Encode","EncodingSize","VectorEncodingSize"],"type":["DecodedValue","EncodedPolynomial","EncodedPolynomialSize","EncodedVector","EncodedVectorSize","EncodingUnit"]};

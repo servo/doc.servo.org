@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["EmbeddedViewPlacement"],"fn":["outputs","without_contained"],"struct":["EmbeddedView","EmbeddedViewOutput","EmbeddedViewShown"]};

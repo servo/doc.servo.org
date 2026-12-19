@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["cathetusf_rare","cathetusf_special","f_cathetusf"]};

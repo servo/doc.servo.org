@@ -1,0 +1,622 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/egui-0.38.0/src/embedded_view.rs`."><title>embedded_view.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-0c87338a.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="egui" data-themes="" data-resource-suffix="" data-rustdoc-version="1.99.1 (58cf8f9c3 2026-10-13)" data-channel="1.99.1" data-search-js="search-cf4fc35e.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-170eb4bf.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../../static.files/src-script-813739b1.js"></script><script defer src="../../src-files.js"></script><script defer src="../../static.files/main-417ebf0a.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-9f56287d.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">egui/</div>embedded_view.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-3"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="doccomment">//! Embedded views: UI handled and rendered by the OS and not egui. For example web views, videos,
+<a href=#2 id=2 data-nosnippet>2</a>//! etc.
+<a href=#3 id=3 data-nosnippet>3</a>//!
+<a href=#4 id=4 data-nosnippet>4</a>//! This is a helper for implementing embedded views. For an example implementation, see
+<a href=#5 id=5 data-nosnippet>5</a>//! [egui_webview](https://github.com/rerun-io/egui_crates/tree/main/crates/egui_webview).
+<a href=#6 id=6 data-nosnippet>6</a>//!
+<a href=#7 id=7 data-nosnippet>7</a>//! Embedded views can either be shown above or below the egui surface. Below usually works better
+<a href=#8 id=8 data-nosnippet>8</a>//! since shadows, backdrops and rounded corners on top of the embedded view can be displayed
+<a href=#9 id=9 data-nosnippet>9</a>//! correctly. Below is not supported on all platforms though, e.g. on Windows it can only be done
+<a href=#10 id=10 data-nosnippet>10</a>//! with the wgpu dx12 backend.
+<a href=#11 id=11 data-nosnippet>11</a>//!
+<a href=#12 id=12 data-nosnippet>12</a>//! egui also reports where it paints over a view ([`EmbeddedViewOutput::egui_paint_areas`]) and
+<a href=#13 id=13 data-nosnippet>13</a>//! where it takes the pointer input from the view ([`EmbeddedViewOutput::egui_input_areas`]). With
+<a href=#14 id=14 data-nosnippet>14</a>//! these, the integration keeps egui's tooltips and popups over a view visible and interactive.
+<a href=#15 id=15 data-nosnippet>15</a>
+<a href=#16 id=16 data-nosnippet>16</a></span><span class="kw">use </span>emath::{Rect, Vec2};
+<a href=#17 id=17 data-nosnippet>17</a>
+<a href=#18 id=18 data-nosnippet>18</a><span class="kw">use </span><span class="kw">crate</span>::layers::GraphicLayers;
+<a href=#19 id=19 data-nosnippet>19</a><span class="kw">use crate</span>::{Id, LayerId, Memory, Response, Sense, Ui, Widget, WidgetRects};
+<a href=#20 id=20 data-nosnippet>20</a>
+<a href=#21 id=21 data-nosnippet>21</a><span class="doccomment">/// Whether the [`EmbeddedView`] will be shown above or below the egui surface.
+<a href=#22 id=22 data-nosnippet>22</a>///
+<a href=#23 id=23 data-nosnippet>23</a>/// - Below, it shows through the rect egui clears to transparent, and egui paints over it like
+<a href=#24 id=24 data-nosnippet>24</a>///   over anything else. Input should be handled by the embedded view outside
+<a href=#25 id=25 data-nosnippet>25</a>///   [`EmbeddedViewOutput::egui_input_areas`].
+<a href=#26 id=26 data-nosnippet>26</a>/// - Above, to correctly show egui tooltips and popups, the embedded view has to mask
+<a href=#27 id=27 data-nosnippet>27</a>///   [`EmbeddedViewOutput::egui_paint_areas`].
+<a href=#28 id=28 data-nosnippet>28</a></span><span class="attr">#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+<a href=#29 id=29 data-nosnippet>29</a>#[cfg_attr(feature = <span class="string">"serde"</span>, derive(serde::Deserialize, serde::Serialize))]
+<a href=#30 id=30 data-nosnippet>30</a></span><span class="kw">pub enum </span>EmbeddedViewPlacement {
+<a href=#31 id=31 data-nosnippet>31</a>    <span class="doccomment">/// The view is under egui's surface and shows through where egui clears the surface to
+<a href=#32 id=32 data-nosnippet>32</a>    /// transparent.
+<a href=#33 id=33 data-nosnippet>33</a>    ///
+<a href=#34 id=34 data-nosnippet>34</a>    /// egui paints over the view, shadows included. The integration has to pass the pointer
+<a href=#35 id=35 data-nosnippet>35</a>    /// input through the surface to the view.
+<a href=#36 id=36 data-nosnippet>36</a>    </span><span class="attr">#[default]
+<a href=#37 id=37 data-nosnippet>37</a>    </span>Below,
+<a href=#38 id=38 data-nosnippet>38</a>
+<a href=#39 id=39 data-nosnippet>39</a>    <span class="doccomment">/// The view is over egui's surface, like a platform text field on a phone.
+<a href=#40 id=40 data-nosnippet>40</a>    ///
+<a href=#41 id=41 data-nosnippet>41</a>    /// The view gets its input directly from the platform, but has to mask out what egui paints
+<a href=#42 id=42 data-nosnippet>42</a>    /// over it.
+<a href=#43 id=43 data-nosnippet>43</a>    </span>Above,
+<a href=#44 id=44 data-nosnippet>44</a>}
+<a href=#45 id=45 data-nosnippet>45</a>
+<a href=#46 id=46 data-nosnippet>46</a><span class="doccomment">/// A widget that reserves a rect of the UI for an embedded view, which the platform draws, such as
+<a href=#47 id=47 data-nosnippet>47</a>/// a web view.
+<a href=#48 id=48 data-nosnippet>48</a>///
+<a href=#49 id=49 data-nosnippet>49</a>/// At the end of the pass, egui reports where the view goes in
+<a href=#50 id=50 data-nosnippet>50</a>/// [`crate::PlatformOutput::embedded_views`]. A view that is not on screen is missing from that
+<a href=#51 id=51 data-nosnippet>51</a>/// list, and the integration should hide it. That is the case when the widget wasn't added this
+<a href=#52 id=52 data-nosnippet>52</a>/// pass, is in an invisible [`Ui`], or is clipped out, for example by scrolling.
+<a href=#53 id=53 data-nosnippet>53</a>///
+<a href=#54 id=54 data-nosnippet>54</a>/// Added with [`Ui::add`], the widget allocates its rect, and its [`Response`] senses clicks and
+<a href=#55 id=55 data-nosnippet>55</a>/// drags and can take the keyboard focus, so the view takes part in egui's focus handling like
+<a href=#56 id=56 data-nosnippet>56</a>/// any other widget. egui does not see the input that the platform delivers to the view itself.
+<a href=#57 id=57 data-nosnippet>57</a>/// [`Self::show_in`] instead puts the view in a rect that is already allocated, such as the rect
+<a href=#58 id=58 data-nosnippet>58</a>/// of another widget's [`Response`].
+<a href=#59 id=59 data-nosnippet>59</a>///
+<a href=#60 id=60 data-nosnippet>60</a>/// ```
+<a href=#61 id=61 data-nosnippet>61</a>/// # let ctx = egui::Context::default();
+<a href=#62 id=62 data-nosnippet>62</a>/// let id = egui::Id::unique("map");
+<a href=#63 id=63 data-nosnippet>63</a>///
+<a href=#64 id=64 data-nosnippet>64</a>/// let output = ctx.run_ui(egui::RawInput::default(), |ui| {
+<a href=#65 id=65 data-nosnippet>65</a>///     // Reserve the rest of the `Ui` for the map. egui draws nothing there.
+<a href=#66 id=66 data-nosnippet>66</a>///     ui.add(egui::EmbeddedView::new(id));
+<a href=#67 id=67 data-nosnippet>67</a>/// });
+<a href=#68 id=68 data-nosnippet>68</a>///
+<a href=#69 id=69 data-nosnippet>69</a>/// // After the pass, move the platform's map view to where egui put the widget.
+<a href=#70 id=70 data-nosnippet>70</a>/// for view in &amp;output.platform_output.embedded_views {
+<a href=#71 id=71 data-nosnippet>71</a>///     if view.id == id {
+<a href=#72 id=72 data-nosnippet>72</a>///         // Show the map in `view.visible`, in front of the layers below `view.z_index`,
+<a href=#73 id=73 data-nosnippet>73</a>///         // and leave the pointer input in `view.egui_input_areas` to egui.
+<a href=#74 id=74 data-nosnippet>74</a>///     }
+<a href=#75 id=75 data-nosnippet>75</a>/// }
+<a href=#76 id=76 data-nosnippet>76</a>/// # let mut output = output;
+<a href=#77 id=77 data-nosnippet>77</a>/// # output.textures_delta.clear(); // Nothing paints this pass.
+<a href=#78 id=78 data-nosnippet>78</a>/// ```
+<a href=#79 id=79 data-nosnippet>79</a></span><span class="attr">#[must_use = <span class="string">"You should put this widget in a ui with `ui.add(widget);`"</span>]
+<a href=#80 id=80 data-nosnippet>80</a>#[derive(Clone, Copy, Debug)]
+<a href=#81 id=81 data-nosnippet>81</a></span><span class="kw">pub struct </span>EmbeddedView {
+<a href=#82 id=82 data-nosnippet>82</a>    id: Id,
+<a href=#83 id=83 data-nosnippet>83</a>    size: <span class="prelude-ty">Option</span>&lt;Vec2&gt;,
+<a href=#84 id=84 data-nosnippet>84</a>    side: EmbeddedViewPlacement,
+<a href=#85 id=85 data-nosnippet>85</a>    clear: <span class="prelude-ty">Option</span>&lt;bool&gt;,
+<a href=#86 id=86 data-nosnippet>86</a>}
+<a href=#87 id=87 data-nosnippet>87</a>
+<a href=#88 id=88 data-nosnippet>88</a><span class="kw">impl </span>EmbeddedView {
+<a href=#89 id=89 data-nosnippet>89</a>    <span class="doccomment">/// Creates the embedded view `id`, [below](EmbeddedViewPlacement::Below) egui's surface.
+<a href=#90 id=90 data-nosnippet>90</a>    ///
+<a href=#91 id=91 data-nosnippet>91</a>    /// `id` identifies the view in [`EmbeddedViewOutput::id`], so it must be unique among the
+<a href=#92 id=92 data-nosnippet>92</a>    /// embedded views.
+<a href=#93 id=93 data-nosnippet>93</a>    </span><span class="kw">pub fn </span>new(id: Id) -&gt; <span class="self">Self </span>{
+<a href=#94 id=94 data-nosnippet>94</a>        <span class="self">Self </span>{
+<a href=#95 id=95 data-nosnippet>95</a>            id,
+<a href=#96 id=96 data-nosnippet>96</a>            size: <span class="prelude-val">None</span>,
+<a href=#97 id=97 data-nosnippet>97</a>            side: EmbeddedViewPlacement::Below,
+<a href=#98 id=98 data-nosnippet>98</a>            clear: <span class="prelude-val">None</span>,
+<a href=#99 id=99 data-nosnippet>99</a>        }
+<a href=#100 id=100 data-nosnippet>100</a>    }
+<a href=#101 id=101 data-nosnippet>101</a>
+<a href=#102 id=102 data-nosnippet>102</a>    <span class="doccomment">/// Sets the size of the rect that [`Ui::add`] allocates for the view. Default: all of the
+<a href=#103 id=103 data-nosnippet>103</a>    /// available space.
+<a href=#104 id=104 data-nosnippet>104</a>    ///
+<a href=#105 id=105 data-nosnippet>105</a>    /// [`Self::show_in`] takes its rect from the caller and ignores this.
+<a href=#106 id=106 data-nosnippet>106</a>    </span><span class="attr">#[inline]
+<a href=#107 id=107 data-nosnippet>107</a>    </span><span class="kw">pub fn </span>size(<span class="kw-2">mut </span><span class="self">self</span>, size: Vec2) -&gt; <span class="self">Self </span>{
+<a href=#108 id=108 data-nosnippet>108</a>        <span class="self">self</span>.size = <span class="prelude-val">Some</span>(size);
+<a href=#109 id=109 data-nosnippet>109</a>        <span class="self">self
+<a href=#110 id=110 data-nosnippet>110</a>    </span>}
+<a href=#111 id=111 data-nosnippet>111</a>
+<a href=#112 id=112 data-nosnippet>112</a>    <span class="doccomment">/// Places the view below or above egui's surface. Default: [`EmbeddedViewPlacement::Below`].
+<a href=#113 id=113 data-nosnippet>113</a>    </span><span class="attr">#[inline]
+<a href=#114 id=114 data-nosnippet>114</a>    </span><span class="kw">pub fn </span>placement(<span class="kw-2">mut </span><span class="self">self</span>, side: EmbeddedViewPlacement) -&gt; <span class="self">Self </span>{
+<a href=#115 id=115 data-nosnippet>115</a>        <span class="self">self</span>.side = side;
+<a href=#116 id=116 data-nosnippet>116</a>        <span class="self">self
+<a href=#117 id=117 data-nosnippet>117</a>    </span>}
+<a href=#118 id=118 data-nosnippet>118</a>
+<a href=#119 id=119 data-nosnippet>119</a>    <span class="doccomment">/// Places the view above egui's surface. egui then doesn't clear the view's rect, unless
+<a href=#120 id=120 data-nosnippet>120</a>    /// [`Self::clear`] asks for it.
+<a href=#121 id=121 data-nosnippet>121</a>    </span><span class="attr">#[inline]
+<a href=#122 id=122 data-nosnippet>122</a>    </span><span class="kw">pub fn </span>above(<span class="self">self</span>) -&gt; <span class="self">Self </span>{
+<a href=#123 id=123 data-nosnippet>123</a>        <span class="self">self</span>.placement(EmbeddedViewPlacement::Above)
+<a href=#124 id=124 data-nosnippet>124</a>    }
+<a href=#125 id=125 data-nosnippet>125</a>
+<a href=#126 id=126 data-nosnippet>126</a>    <span class="doccomment">/// Places the view below egui's surface, where it shows through the rect that egui clears.
+<a href=#127 id=127 data-nosnippet>127</a>    /// This is the default.
+<a href=#128 id=128 data-nosnippet>128</a>    </span><span class="attr">#[inline]
+<a href=#129 id=129 data-nosnippet>129</a>    </span><span class="kw">pub fn </span>below(<span class="self">self</span>) -&gt; <span class="self">Self </span>{
+<a href=#130 id=130 data-nosnippet>130</a>        <span class="self">self</span>.placement(EmbeddedViewPlacement::Below)
+<a href=#131 id=131 data-nosnippet>131</a>    }
+<a href=#132 id=132 data-nosnippet>132</a>
+<a href=#133 id=133 data-nosnippet>133</a>    <span class="doccomment">/// Whether egui clears the visible part of the view's rect to transparent with
+<a href=#134 id=134 data-nosnippet>134</a>    /// [`epaint::Shape::Clear`], so that a view below egui's surface shows through.
+<a href=#135 id=135 data-nosnippet>135</a>    ///
+<a href=#136 id=136 data-nosnippet>136</a>    /// Default: `true` for a view below egui's surface and `false` for one above it. Turn it off
+<a href=#137 id=137 data-nosnippet>137</a>    /// for a view below the surface that something else makes visible, or that should only show
+<a href=#138 id=138 data-nosnippet>138</a>    /// where egui paints nothing.
+<a href=#139 id=139 data-nosnippet>139</a>    </span><span class="attr">#[inline]
+<a href=#140 id=140 data-nosnippet>140</a>    </span><span class="kw">pub fn </span>clear(<span class="kw-2">mut </span><span class="self">self</span>, clear: bool) -&gt; <span class="self">Self </span>{
+<a href=#141 id=141 data-nosnippet>141</a>        <span class="self">self</span>.clear = <span class="prelude-val">Some</span>(clear);
+<a href=#142 id=142 data-nosnippet>142</a>        <span class="self">self
+<a href=#143 id=143 data-nosnippet>143</a>    </span>}
+<a href=#144 id=144 data-nosnippet>144</a>}
+<a href=#145 id=145 data-nosnippet>145</a>
+<a href=#146 id=146 data-nosnippet>146</a><span class="kw">impl </span>EmbeddedView {
+<a href=#147 id=147 data-nosnippet>147</a>    <span class="doccomment">/// Shows the view in `rect` of `ui`, a rect that is already allocated, such as the rect of
+<a href=#148 id=148 data-nosnippet>148</a>    /// a [`Response`].
+<a href=#149 id=149 data-nosnippet>149</a>    ///
+<a href=#150 id=150 data-nosnippet>150</a>    /// Unlike [`Ui::add`], this allocates no space and senses no input, so the view is reported
+<a href=#151 id=151 data-nosnippet>151</a>    /// in [`crate::PlatformOutput::embedded_views`] but has no [`Response`] of its own: the widget
+<a href=#152 id=152 data-nosnippet>152</a>    /// that owns `rect` keeps egui's clicks, drags and keyboard focus. [`Self::size`] is ignored.
+<a href=#153 id=153 data-nosnippet>153</a>    ///
+<a href=#154 id=154 data-nosnippet>154</a>    /// The view is clipped like the contents of `ui`, and is not shown when `ui` is invisible or
+<a href=#155 id=155 data-nosnippet>155</a>    /// `rect` lies outside its clip rect.
+<a href=#156 id=156 data-nosnippet>156</a>    </span><span class="kw">pub fn </span>show_in(<span class="self">self</span>, ui: <span class="kw-2">&amp;</span>Ui, rect: Rect) {
+<a href=#157 id=157 data-nosnippet>157</a>        <span class="kw">let </span><span class="self">Self </span>{
+<a href=#158 id=158 data-nosnippet>158</a>            id,
+<a href=#159 id=159 data-nosnippet>159</a>            size: <span class="kw">_</span>,
+<a href=#160 id=160 data-nosnippet>160</a>            side,
+<a href=#161 id=161 data-nosnippet>161</a>            clear,
+<a href=#162 id=162 data-nosnippet>162</a>        } = <span class="self">self</span>;
+<a href=#163 id=163 data-nosnippet>163</a>        <span class="kw">if </span>!ui.is_rect_visible(rect) {
+<a href=#164 id=164 data-nosnippet>164</a>            <span class="kw">return</span>;
+<a href=#165 id=165 data-nosnippet>165</a>        }
+<a href=#166 id=166 data-nosnippet>166</a>        <span class="kw">if </span>clear.unwrap_or(side == EmbeddedViewPlacement::Below) {
+<a href=#167 id=167 data-nosnippet>167</a>            <span class="comment">// The painter's clip rect limits the clear to the visible part of `rect`.
+<a href=#168 id=168 data-nosnippet>168</a>            </span>ui.painter().add(epaint::Shape::Clear(rect));
+<a href=#169 id=169 data-nosnippet>169</a>        }
+<a href=#170 id=170 data-nosnippet>170</a>        <span class="kw">let </span>shown = EmbeddedViewShown {
+<a href=#171 id=171 data-nosnippet>171</a>            id,
+<a href=#172 id=172 data-nosnippet>172</a>            side,
+<a href=#173 id=173 data-nosnippet>173</a>            layer: ui.layer_id(),
+<a href=#174 id=174 data-nosnippet>174</a>            rect,
+<a href=#175 id=175 data-nosnippet>175</a>            visible: rect.intersect(ui.clip_rect()),
+<a href=#176 id=176 data-nosnippet>176</a>        };
+<a href=#177 id=177 data-nosnippet>177</a>        ui.ctx()
+<a href=#178 id=178 data-nosnippet>178</a>            .pass_state_mut(|state| state.embedded_views.push(shown));
+<a href=#179 id=179 data-nosnippet>179</a>    }
+<a href=#180 id=180 data-nosnippet>180</a>}
+<a href=#181 id=181 data-nosnippet>181</a>
+<a href=#182 id=182 data-nosnippet>182</a><span class="kw">impl </span>Widget <span class="kw">for </span>EmbeddedView {
+<a href=#183 id=183 data-nosnippet>183</a>    <span class="kw">fn </span>ui(<span class="self">self</span>, ui: <span class="kw-2">&amp;mut </span>Ui) -&gt; Response {
+<a href=#184 id=184 data-nosnippet>184</a>        <span class="kw">let </span>(<span class="kw">_</span>, rect) = ui.allocate_space(<span class="self">self</span>.size.unwrap_or_else(|| ui.available_size()));
+<a href=#185 id=185 data-nosnippet>185</a>        <span class="kw">let </span>response = ui.interact(rect, <span class="self">self</span>.id, Sense::click_and_drag());
+<a href=#186 id=186 data-nosnippet>186</a>        <span class="self">self</span>.show_in(ui, rect);
+<a href=#187 id=187 data-nosnippet>187</a>        response
+<a href=#188 id=188 data-nosnippet>188</a>    }
+<a href=#189 id=189 data-nosnippet>189</a>}
+<a href=#190 id=190 data-nosnippet>190</a>
+<a href=#191 id=191 data-nosnippet>191</a><span class="doccomment">/// Where an [`EmbeddedView`] goes this pass, as reported in
+<a href=#192 id=192 data-nosnippet>192</a>/// [`crate::PlatformOutput::embedded_views`].
+<a href=#193 id=193 data-nosnippet>193</a>///
+<a href=#194 id=194 data-nosnippet>194</a>/// All rects are in ui points, in the coordinates of the viewport: a view in a layer that is
+<a href=#195 id=195 data-nosnippet>195</a>/// transformed, such as the contents of a [`crate::Scene`], is reported where it ends up on
+<a href=#196 id=196 data-nosnippet>196</a>/// screen.
+<a href=#197 id=197 data-nosnippet>197</a></span><span class="attr">#[derive(Clone, Debug, PartialEq, Eq)]
+<a href=#198 id=198 data-nosnippet>198</a>#[cfg_attr(feature = <span class="string">"serde"</span>, derive(serde::Deserialize, serde::Serialize))]
+<a href=#199 id=199 data-nosnippet>199</a></span><span class="kw">pub struct </span>EmbeddedViewOutput {
+<a href=#200 id=200 data-nosnippet>200</a>    <span class="doccomment">/// The id passed to [`EmbeddedView::new`].
+<a href=#201 id=201 data-nosnippet>201</a>    </span><span class="kw">pub </span>id: Id,
+<a href=#202 id=202 data-nosnippet>202</a>
+<a href=#203 id=203 data-nosnippet>203</a>    <span class="doccomment">/// Whether the view is below or above egui's surface.
+<a href=#204 id=204 data-nosnippet>204</a>    </span><span class="kw">pub </span>side: EmbeddedViewPlacement,
+<a href=#205 id=205 data-nosnippet>205</a>
+<a href=#206 id=206 data-nosnippet>206</a>    <span class="doccomment">/// How the views stack among each other: a view with a higher `z_index` is in front of one
+<a href=#207 id=207 data-nosnippet>207</a>    /// with a lower `z_index`.
+<a href=#208 id=208 data-nosnippet>208</a>    ///
+<a href=#209 id=209 data-nosnippet>209</a>    /// It is the position of the view's egui layer ([`LayerId`]) in egui's paint order, counted
+<a href=#210 id=210 data-nosnippet>210</a>    /// over all of egui's layers, the ones of [`crate::Area`]s included. So it is not a count of
+<a href=#211 id=211 data-nosnippet>211</a>    /// the embedded views, the numbers have gaps, and views in the same layer share one.
+<a href=#212 id=212 data-nosnippet>212</a>    ///
+<a href=#213 id=213 data-nosnippet>213</a>    /// Only compare views with the same [`Self::side`]: every view above egui's surface is in
+<a href=#214 id=214 data-nosnippet>214</a>    /// front of every view below it, whatever their `z_index`.
+<a href=#215 id=215 data-nosnippet>215</a>    </span><span class="kw">pub </span>z_index: usize,
+<a href=#216 id=216 data-nosnippet>216</a>
+<a href=#217 id=217 data-nosnippet>217</a>    <span class="doccomment">/// The view's full rect, including any part that is clipped out.
+<a href=#218 id=218 data-nosnippet>218</a>    </span><span class="kw">pub </span>rect: Rect,
+<a href=#219 id=219 data-nosnippet>219</a>
+<a href=#220 id=220 data-nosnippet>220</a>    <span class="doccomment">/// The part of [`Self::rect`] inside the clip rect of the view's [`Ui`], rounded to physical
+<a href=#221 id=221 data-nosnippet>221</a>    /// pixels.
+<a href=#222 id=222 data-nosnippet>222</a>    </span><span class="kw">pub </span>visible: Rect,
+<a href=#223 id=223 data-nosnippet>223</a>
+<a href=#224 id=224 data-nosnippet>224</a>    <span class="doccomment">/// The parts of [`Self::visible`] that egui paints over: the rects of the visible areas
+<a href=#225 id=225 data-nosnippet>225</a>    /// (windows, popups, tooltips, …) in the egui layers ([`LayerId`]) in front of the view's
+<a href=#226 id=226 data-nosnippet>226</a>    /// layer, and the bounds of what is painted to a layer in front that isn't an area, such as
+<a href=#227 id=227 data-nosnippet>227</a>    /// a drag-and-drop preview or [`crate::Context::debug_painter`].
+<a href=#228 id=228 data-nosnippet>228</a>    ///
+<a href=#229 id=229 data-nosnippet>229</a>    /// A view above egui's surface has to mask these out.
+<a href=#230 id=230 data-nosnippet>230</a>    ///
+<a href=#231 id=231 data-nosnippet>231</a>    /// Only other layers count. What is painted over the view in the view's own layer, such as
+<a href=#232 id=232 data-nosnippet>232</a>    /// a button put over it, is not in the list, nor in [`Self::egui_input_areas`]: show such a
+<a href=#233 id=233 data-nosnippet>233</a>    /// widget in a layer in front, for example in an [`crate::Area`].
+<a href=#234 id=234 data-nosnippet>234</a>    </span><span class="kw">pub </span>egui_paint_areas: Vec&lt;Rect&gt;,
+<a href=#235 id=235 data-nosnippet>235</a>
+<a href=#236 id=236 data-nosnippet>236</a>    <span class="doccomment">/// The parts of [`Self::visible`] where egui takes the pointer input from the view: the
+<a href=#237 id=237 data-nosnippet>237</a>    /// interact rects of the interactive widgets in the layers in front of the view's layer,
+<a href=#238 id=238 data-nosnippet>238</a>    /// such as the backdrop of a [`crate::Modal`].
+<a href=#239 id=239 data-nosnippet>239</a>    ///
+<a href=#240 id=240 data-nosnippet>240</a>    /// Unlike [`Self::egui_paint_areas`], this leaves out what egui only paints, such as
+<a href=#241 id=241 data-nosnippet>241</a>    /// tooltips. A rect that lies inside another one of the list is left out. Like that list,
+<a href=#242 id=242 data-nosnippet>242</a>    /// it leaves out the widgets in the view's own layer.
+<a href=#243 id=243 data-nosnippet>243</a>    </span><span class="kw">pub </span>egui_input_areas: Vec&lt;Rect&gt;,
+<a href=#244 id=244 data-nosnippet>244</a>}
+<a href=#245 id=245 data-nosnippet>245</a>
+<a href=#246 id=246 data-nosnippet>246</a><span class="kw">impl </span>EmbeddedViewOutput {
+<a href=#247 id=247 data-nosnippet>247</a>    <span class="doccomment">/// The parts of [`Self::visible`] where the view gets the pointer input: everything outside
+<a href=#248 id=248 data-nosnippet>248</a>    /// [`Self::egui_input_areas`].
+<a href=#249 id=249 data-nosnippet>249</a>    ///
+<a href=#250 id=250 data-nosnippet>250</a>    /// Use it to decide who gets the pointer. It applies to both placements:
+<a href=#251 id=251 data-nosnippet>251</a>    ///
+<a href=#252 id=252 data-nosnippet>252</a>    /// * **Below:** egui's surface is in front of the view and would take every click. Let the
+<a href=#253 id=253 data-nosnippet>253</a>    ///   input through to the view in these rects.
+<a href=#254 id=254 data-nosnippet>254</a>    /// * **Above:** the view is in front and gets every click by default. Take the input away
+<a href=#255 id=255 data-nosnippet>255</a>    ///   from the view outside these rects, for example under a window or a modal backdrop.
+<a href=#256 id=256 data-nosnippet>256</a>    ///
+<a href=#257 id=257 data-nosnippet>257</a>    /// If it is empty, egui takes all the input, as it does under a modal.
+<a href=#258 id=258 data-nosnippet>258</a>    ///
+<a href=#259 id=259 data-nosnippet>259</a>    /// The returned rects don't overlap.
+<a href=#260 id=260 data-nosnippet>260</a>    </span><span class="kw">pub fn </span>view_input_areas(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; Vec&lt;Rect&gt; {
+<a href=#261 id=261 data-nosnippet>261</a>        <span class="self">self</span>.visible.subtract(<span class="kw-2">&amp;</span><span class="self">self</span>.egui_input_areas)
+<a href=#262 id=262 data-nosnippet>262</a>    }
+<a href=#263 id=263 data-nosnippet>263</a>
+<a href=#264 id=264 data-nosnippet>264</a>    <span class="doccomment">/// The parts of [`Self::visible`] where the view shows: everything outside
+<a href=#265 id=265 data-nosnippet>265</a>    /// [`Self::egui_paint_areas`].
+<a href=#266 id=266 data-nosnippet>266</a>    ///
+<a href=#267 id=267 data-nosnippet>267</a>    /// Use it as the mask of a view above egui's surface. The view covers egui, so egui's
+<a href=#268 id=268 data-nosnippet>268</a>    /// windows, popups and tooltips only show over it if the view is cut out there. A view
+<a href=#269 id=269 data-nosnippet>269</a>    /// below the surface doesn't need a mask: egui paints over the view by itself.
+<a href=#270 id=270 data-nosnippet>270</a>    ///
+<a href=#271 id=271 data-nosnippet>271</a>    /// Use it when the platform can mask drawing separately from input, and route the input
+<a href=#272 id=272 data-nosnippet>272</a>    /// with [`Self::view_input_areas`]. Under a tooltip the view is then hidden but still gets
+<a href=#273 id=273 data-nosnippet>273</a>    /// the click, which is right because a tooltip takes no input. If one shape has to do both,
+<a href=#274 id=274 data-nosnippet>274</a>    /// use [`Self::view_input_and_paint_areas`] instead.
+<a href=#275 id=275 data-nosnippet>275</a>    ///
+<a href=#276 id=276 data-nosnippet>276</a>    /// The returned rects don't overlap.
+<a href=#277 id=277 data-nosnippet>277</a>    </span><span class="kw">pub fn </span>view_paint_areas(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; Vec&lt;Rect&gt; {
+<a href=#278 id=278 data-nosnippet>278</a>        <span class="self">self</span>.visible.subtract(<span class="kw-2">&amp;</span><span class="self">self</span>.egui_paint_areas)
+<a href=#279 id=279 data-nosnippet>279</a>    }
+<a href=#280 id=280 data-nosnippet>280</a>
+<a href=#281 id=281 data-nosnippet>281</a>    <span class="doccomment">/// The parts of [`Self::visible`] that egui neither paints over nor takes the pointer input
+<a href=#282 id=282 data-nosnippet>282</a>    /// from: everything outside [`Self::egui_paint_areas`] and [`Self::egui_input_areas`].
+<a href=#283 id=283 data-nosnippet>283</a>    ///
+<a href=#284 id=284 data-nosnippet>284</a>    /// Use it for a view above egui's surface when a single shape clips both drawing and
+<a href=#285 id=285 data-nosnippet>285</a>    /// hit-testing. A Win32 window region and a CSS `clip-path` work that way.
+<a href=#286 id=286 data-nosnippet>286</a>    ///
+<a href=#287 id=287 data-nosnippet>287</a>    /// The cost: the view also disappears where egui takes input but paints nothing, such as
+<a href=#288 id=288 data-nosnippet>288</a>    /// under a widget that only senses clicks. If the platform can separate the two, use
+<a href=#289 id=289 data-nosnippet>289</a>    /// [`Self::view_paint_areas`] and [`Self::view_input_areas`] instead.
+<a href=#290 id=290 data-nosnippet>290</a>    ///
+<a href=#291 id=291 data-nosnippet>291</a>    /// Don't use it for a view below the surface. Nothing needs masking there, and it would
+<a href=#292 id=292 data-nosnippet>292</a>    /// block the view's input under tooltips. Use [`Self::view_input_areas`].
+<a href=#293 id=293 data-nosnippet>293</a>    ///
+<a href=#294 id=294 data-nosnippet>294</a>    /// The returned rects don't overlap.
+<a href=#295 id=295 data-nosnippet>295</a>    </span><span class="kw">pub fn </span>view_input_and_paint_areas(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; Vec&lt;Rect&gt; {
+<a href=#296 id=296 data-nosnippet>296</a>        <span class="kw">let </span>egui_areas = [<span class="kw-2">&amp;</span><span class="self">self</span>.egui_paint_areas[..], <span class="kw-2">&amp;</span><span class="self">self</span>.egui_input_areas[..]].concat();
+<a href=#297 id=297 data-nosnippet>297</a>        <span class="self">self</span>.visible.subtract(<span class="kw-2">&amp;</span>egui_areas)
+<a href=#298 id=298 data-nosnippet>298</a>    }
+<a href=#299 id=299 data-nosnippet>299</a>}
+<a href=#300 id=300 data-nosnippet>300</a>
+<a href=#301 id=301 data-nosnippet>301</a><span class="doccomment">/// An [`EmbeddedView`] that is on screen this pass.
+<a href=#302 id=302 data-nosnippet>302</a></span><span class="attr">#[derive(Clone, Copy, Debug)]
+<a href=#303 id=303 data-nosnippet>303</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">struct </span>EmbeddedViewShown {
+<a href=#304 id=304 data-nosnippet>304</a>    <span class="kw">pub </span>id: Id,
+<a href=#305 id=305 data-nosnippet>305</a>    <span class="kw">pub </span>side: EmbeddedViewPlacement,
+<a href=#306 id=306 data-nosnippet>306</a>    <span class="kw">pub </span>layer: LayerId,
+<a href=#307 id=307 data-nosnippet>307</a>
+<a href=#308 id=308 data-nosnippet>308</a>    <span class="doccomment">/// In the coordinates of [`Self::layer`], like [`Self::visible`].
+<a href=#309 id=309 data-nosnippet>309</a>    </span><span class="kw">pub </span>rect: Rect,
+<a href=#310 id=310 data-nosnippet>310</a>
+<a href=#311 id=311 data-nosnippet>311</a>    <span class="doccomment">/// The part of [`Self::rect`] inside the clip rect of the view's [`Ui`].
+<a href=#312 id=312 data-nosnippet>312</a>    </span><span class="kw">pub </span>visible: Rect,
+<a href=#313 id=313 data-nosnippet>313</a>}
+<a href=#314 id=314 data-nosnippet>314</a>
+<a href=#315 id=315 data-nosnippet>315</a><span class="doccomment">/// Computes the output of the views on screen this pass.
+<a href=#316 id=316 data-nosnippet>316</a>///
+<a href=#317 id=317 data-nosnippet>317</a>/// Call it after [`Memory::end_pass`], which sorts the layers into their paint order for the
+<a href=#318 id=318 data-nosnippet>318</a>/// pass, and before the shapes of `graphics` are drained.
+<a href=#319 id=319 data-nosnippet>319</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>outputs(
+<a href=#320 id=320 data-nosnippet>320</a>    shown: <span class="kw-2">&amp;</span>[EmbeddedViewShown],
+<a href=#321 id=321 data-nosnippet>321</a>    memory: <span class="kw-2">&amp;</span>Memory,
+<a href=#322 id=322 data-nosnippet>322</a>    widgets: <span class="kw-2">&amp;</span>WidgetRects,
+<a href=#323 id=323 data-nosnippet>323</a>    graphics: <span class="kw-2">&amp;</span>GraphicLayers,
+<a href=#324 id=324 data-nosnippet>324</a>    pixels_per_point: f32,
+<a href=#325 id=325 data-nosnippet>325</a>) -&gt; Vec&lt;EmbeddedViewOutput&gt; {
+<a href=#326 id=326 data-nosnippet>326</a>    <span class="kw">use </span>emath::GuiRounding <span class="kw">as _</span>;
+<a href=#327 id=327 data-nosnippet>327</a>
+<a href=#328 id=328 data-nosnippet>328</a>    <span class="kw">if </span>shown.is_empty() {
+<a href=#329 id=329 data-nosnippet>329</a>        <span class="kw">return </span>Vec::new();
+<a href=#330 id=330 data-nosnippet>330</a>    }
+<a href=#331 id=331 data-nosnippet>331</a>    <span class="kw">let </span>order = memory.layer_ids().collect::&lt;Vec&lt;<span class="kw">_</span>&gt;&gt;();
+<a href=#332 id=332 data-nosnippet>332</a>    <span class="kw">let </span>areas = memory.areas();
+<a href=#333 id=333 data-nosnippet>333</a>    <span class="comment">// Rects are recorded in the coordinates of their layer.
+<a href=#334 id=334 data-nosnippet>334</a>    </span><span class="kw">let </span>to_global = |layer: LayerId, rect: Rect| <span class="kw">match </span>memory.to_global.get(<span class="kw-2">&amp;</span>layer) {
+<a href=#335 id=335 data-nosnippet>335</a>        <span class="prelude-val">Some</span>(to_global) =&gt; <span class="kw-2">*</span>to_global * rect,
+<a href=#336 id=336 data-nosnippet>336</a>        <span class="prelude-val">None </span>=&gt; rect,
+<a href=#337 id=337 data-nosnippet>337</a>    };
+<a href=#338 id=338 data-nosnippet>338</a>
+<a href=#339 id=339 data-nosnippet>339</a>    <span class="comment">// The layers that aren't areas, such as the one of a drag-and-drop preview. egui paints
+<a href=#340 id=340 data-nosnippet>340</a>    // them after the areas of the same `Order`, see `GraphicLayers::drain`.
+<a href=#341 id=341 data-nosnippet>341</a>    </span><span class="kw">let </span><span class="kw-2">mut </span>other_layers: Vec&lt;LayerId&gt; =
+<a href=#342 id=342 data-nosnippet>342</a>        core::iter::chain(graphics.painted_layer_ids(), widgets.layer_ids())
+<a href=#343 id=343 data-nosnippet>343</a>            .filter(|layer| !order.contains(layer))
+<a href=#344 id=344 data-nosnippet>344</a>            .collect();
+<a href=#345 id=345 data-nosnippet>345</a>    other_layers.sort_by_key(|layer| (layer.order, layer.id.value()));
+<a href=#346 id=346 data-nosnippet>346</a>    other_layers.dedup();
+<a href=#347 id=347 data-nosnippet>347</a>
+<a href=#348 id=348 data-nosnippet>348</a>    shown
+<a href=#349 id=349 data-nosnippet>349</a>        .iter()
+<a href=#350 id=350 data-nosnippet>350</a>        .map(|view| {
+<a href=#351 id=351 data-nosnippet>351</a>            <span class="kw">let </span>rect = to_global(view.layer, view.rect);
+<a href=#352 id=352 data-nosnippet>352</a>            <span class="kw">let </span>visible = to_global(view.layer, view.visible).round_to_pixels(pixels_per_point);
+<a href=#353 id=353 data-nosnippet>353</a>
+<a href=#354 id=354 data-nosnippet>354</a>            <span class="kw">let </span>in_order = order.iter().rposition(|layer| <span class="kw-2">*</span>layer == view.layer);
+<a href=#355 id=355 data-nosnippet>355</a>            <span class="comment">// A view in a layer that isn't an area is in front of the areas of its `Order`.
+<a href=#356 id=356 data-nosnippet>356</a>            </span><span class="kw">let </span>z_index = in_order.map_or_else(
+<a href=#357 id=357 data-nosnippet>357</a>                || {
+<a href=#358 id=358 data-nosnippet>358</a>                    order
+<a href=#359 id=359 data-nosnippet>359</a>                        .iter()
+<a href=#360 id=360 data-nosnippet>360</a>                        .rposition(|layer| layer.order &lt;= view.layer.order)
+<a href=#361 id=361 data-nosnippet>361</a>                        .map_or(<span class="number">0</span>, |i| i + <span class="number">1</span>)
+<a href=#362 id=362 data-nosnippet>362</a>                },
+<a href=#363 id=363 data-nosnippet>363</a>                |i| i + <span class="number">1</span>,
+<a href=#364 id=364 data-nosnippet>364</a>            );
+<a href=#365 id=365 data-nosnippet>365</a>            <span class="kw">let </span>areas_above = <span class="kw-2">&amp;</span>order[z_index..];
+<a href=#366 id=366 data-nosnippet>366</a>            <span class="kw">let </span>others_above: Vec&lt;LayerId&gt; = other_layers
+<a href=#367 id=367 data-nosnippet>367</a>                .iter()
+<a href=#368 id=368 data-nosnippet>368</a>                .copied()
+<a href=#369 id=369 data-nosnippet>369</a>                .filter(|layer| <span class="kw-2">*</span>layer != view.layer)
+<a href=#370 id=370 data-nosnippet>370</a>                .filter(|layer| {
+<a href=#371 id=371 data-nosnippet>371</a>                    view.layer.order &lt; layer.order
+<a href=#372 id=372 data-nosnippet>372</a>                        || (view.layer.order == layer.order &amp;&amp; in_order.is_some())
+<a href=#373 id=373 data-nosnippet>373</a>                })
+<a href=#374 id=374 data-nosnippet>374</a>                .collect();
+<a href=#375 id=375 data-nosnippet>375</a>
+<a href=#376 id=376 data-nosnippet>376</a>            <span class="kw">let </span>area_rects = areas_above
+<a href=#377 id=377 data-nosnippet>377</a>                .iter()
+<a href=#378 id=378 data-nosnippet>378</a>                .filter(|layer| areas.is_visible(layer))
+<a href=#379 id=379 data-nosnippet>379</a>                .filter_map(|layer| <span class="prelude-val">Some</span>(to_global(<span class="kw-2">*</span>layer, memory.area_rect(layer.id)<span class="question-mark">?</span>)));
+<a href=#380 id=380 data-nosnippet>380</a>            <span class="kw">let </span>painted_bounds = others_above.iter().filter_map(|layer| {
+<a href=#381 id=381 data-nosnippet>381</a>                <span class="kw">let </span>bounds = graphics
+<a href=#382 id=382 data-nosnippet>382</a>                    .get(<span class="kw-2">*</span>layer)<span class="question-mark">?
+<a href=#383 id=383 data-nosnippet>383</a>                    </span>.all_entries()
+<a href=#384 id=384 data-nosnippet>384</a>                    .map(|shape| {
+<a href=#385 id=385 data-nosnippet>385</a>                        shape
+<a href=#386 id=386 data-nosnippet>386</a>                            .shape
+<a href=#387 id=387 data-nosnippet>387</a>                            .visual_bounding_rect()
+<a href=#388 id=388 data-nosnippet>388</a>                            .intersect(shape.clip_rect)
+<a href=#389 id=389 data-nosnippet>389</a>                    })
+<a href=#390 id=390 data-nosnippet>390</a>                    .filter(Rect::is_positive)
+<a href=#391 id=391 data-nosnippet>391</a>                    .reduce(Rect::union)<span class="question-mark">?</span>;
+<a href=#392 id=392 data-nosnippet>392</a>                <span class="prelude-val">Some</span>(to_global(<span class="kw-2">*</span>layer, bounds))
+<a href=#393 id=393 data-nosnippet>393</a>            });
+<a href=#394 id=394 data-nosnippet>394</a>            <span class="kw">let </span>egui_paint_areas = core::iter::chain(area_rects, painted_bounds)
+<a href=#395 id=395 data-nosnippet>395</a>                .map(|rect| rect.intersect(visible))
+<a href=#396 id=396 data-nosnippet>396</a>                .filter(Rect::is_positive)
+<a href=#397 id=397 data-nosnippet>397</a>                .collect();
+<a href=#398 id=398 data-nosnippet>398</a>
+<a href=#399 id=399 data-nosnippet>399</a>            <span class="kw">let </span>egui_input_areas = core::iter::chain(areas_above, <span class="kw-2">&amp;</span>others_above)
+<a href=#400 id=400 data-nosnippet>400</a>                .flat_map(|layer| widgets.get_layer(<span class="kw-2">*</span>layer))
+<a href=#401 id=401 data-nosnippet>401</a>                .filter(|widget| widget.sense.interactive())
+<a href=#402 id=402 data-nosnippet>402</a>                .map(|widget| to_global(widget.layer_id, widget.interact_rect).intersect(visible))
+<a href=#403 id=403 data-nosnippet>403</a>                .filter(Rect::is_positive)
+<a href=#404 id=404 data-nosnippet>404</a>                .collect();
+<a href=#405 id=405 data-nosnippet>405</a>
+<a href=#406 id=406 data-nosnippet>406</a>            EmbeddedViewOutput {
+<a href=#407 id=407 data-nosnippet>407</a>                id: view.id,
+<a href=#408 id=408 data-nosnippet>408</a>                side: view.side,
+<a href=#409 id=409 data-nosnippet>409</a>                rect,
+<a href=#410 id=410 data-nosnippet>410</a>                visible,
+<a href=#411 id=411 data-nosnippet>411</a>                egui_paint_areas,
+<a href=#412 id=412 data-nosnippet>412</a>                egui_input_areas: without_contained(egui_input_areas),
+<a href=#413 id=413 data-nosnippet>413</a>                z_index,
+<a href=#414 id=414 data-nosnippet>414</a>            }
+<a href=#415 id=415 data-nosnippet>415</a>        })
+<a href=#416 id=416 data-nosnippet>416</a>        .collect()
+<a href=#417 id=417 data-nosnippet>417</a>}
+<a href=#418 id=418 data-nosnippet>418</a>
+<a href=#419 id=419 data-nosnippet>419</a><span class="doccomment">/// Removes the rects that lie inside another one of `rects`, such as the widgets inside a window.
+<a href=#420 id=420 data-nosnippet>420</a></span><span class="kw">fn </span>without_contained(<span class="kw-2">mut </span>rects: Vec&lt;Rect&gt;) -&gt; Vec&lt;Rect&gt; {
+<a href=#421 id=421 data-nosnippet>421</a>    <span class="comment">// Sorting by area, largest first, means a rect can only lie inside one that was kept before
+<a href=#422 id=422 data-nosnippet>422</a>    // it.
+<a href=#423 id=423 data-nosnippet>423</a>    </span>rects.sort_by(|a, b| b.area().total_cmp(<span class="kw-2">&amp;</span>a.area()));
+<a href=#424 id=424 data-nosnippet>424</a>    <span class="kw">let </span><span class="kw-2">mut </span>kept: Vec&lt;Rect&gt; = Vec::with_capacity(rects.len());
+<a href=#425 id=425 data-nosnippet>425</a>    <span class="kw">for </span>rect <span class="kw">in </span>rects {
+<a href=#426 id=426 data-nosnippet>426</a>        <span class="kw">if </span>!kept.iter().any(|outer| outer.contains_rect(rect)) {
+<a href=#427 id=427 data-nosnippet>427</a>            kept.push(rect);
+<a href=#428 id=428 data-nosnippet>428</a>        }
+<a href=#429 id=429 data-nosnippet>429</a>    }
+<a href=#430 id=430 data-nosnippet>430</a>    kept
+<a href=#431 id=431 data-nosnippet>431</a>}
+<a href=#432 id=432 data-nosnippet>432</a>
+<a href=#433 id=433 data-nosnippet>433</a><span class="attr">#[cfg(test)]
+<a href=#434 id=434 data-nosnippet>434</a></span><span class="kw">mod </span>tests {
+<a href=#435 id=435 data-nosnippet>435</a>    <span class="kw">use </span>emath::{Rect, pos2, vec2};
+<a href=#436 id=436 data-nosnippet>436</a>
+<a href=#437 id=437 data-nosnippet>437</a>    <span class="kw">use crate</span>::{Context, EmbeddedView, EmbeddedViewOutput, Id, LayerId, Order, RawInput};
+<a href=#438 id=438 data-nosnippet>438</a>
+<a href=#439 id=439 data-nosnippet>439</a>    <span class="kw">fn </span>view_with(<span class="kw-2">mut </span>more: <span class="kw">impl </span>FnMut(<span class="kw-2">&amp;mut </span><span class="kw">crate</span>::Ui)) -&gt; <span class="prelude-ty">Option</span>&lt;EmbeddedViewOutput&gt; {
+<a href=#440 id=440 data-nosnippet>440</a>        <span class="kw">let </span>ctx = Context::default();
+<a href=#441 id=441 data-nosnippet>441</a>        <span class="kw">let </span><span class="kw-2">mut </span>output = <span class="prelude-val">None</span>;
+<a href=#442 id=442 data-nosnippet>442</a>        <span class="kw">for _ in </span><span class="number">0</span>..<span class="number">3 </span>{
+<a href=#443 id=443 data-nosnippet>443</a>            <span class="kw">let </span>input = RawInput {
+<a href=#444 id=444 data-nosnippet>444</a>                screen_rect: <span class="prelude-val">Some</span>(Rect::from_min_size(pos2(<span class="number">0.0</span>, <span class="number">0.0</span>), vec2(<span class="number">800.0</span>, <span class="number">600.0</span>))),
+<a href=#445 id=445 data-nosnippet>445</a>                ..Default::default()
+<a href=#446 id=446 data-nosnippet>446</a>            };
+<a href=#447 id=447 data-nosnippet>447</a>            <span class="kw">let </span><span class="kw-2">mut </span>full_output = ctx.run_ui(input, |ui| {
+<a href=#448 id=448 data-nosnippet>448</a>                ui.add(EmbeddedView::new(Id::unique(<span class="string">"view"</span>)).size(vec2(<span class="number">400.0</span>, <span class="number">300.0</span>)));
+<a href=#449 id=449 data-nosnippet>449</a>                more(ui);
+<a href=#450 id=450 data-nosnippet>450</a>            });
+<a href=#451 id=451 data-nosnippet>451</a>            full_output.textures_delta.clear();
+<a href=#452 id=452 data-nosnippet>452</a>            output = full_output
+<a href=#453 id=453 data-nosnippet>453</a>                .platform_output
+<a href=#454 id=454 data-nosnippet>454</a>                .embedded_views
+<a href=#455 id=455 data-nosnippet>455</a>                .into_iter()
+<a href=#456 id=456 data-nosnippet>456</a>                .next();
+<a href=#457 id=457 data-nosnippet>457</a>        }
+<a href=#458 id=458 data-nosnippet>458</a>        output
+<a href=#459 id=459 data-nosnippet>459</a>    }
+<a href=#460 id=460 data-nosnippet>460</a>
+<a href=#461 id=461 data-nosnippet>461</a>    <span class="attr">#[test]
+<a href=#462 id=462 data-nosnippet>462</a>    </span><span class="kw">fn </span>a_view_alone_has_no_egui_areas() {
+<a href=#463 id=463 data-nosnippet>463</a>        <span class="kw">let </span>view = view_with(|<span class="kw">_</span>| {}).expect(<span class="string">"shown"</span>);
+<a href=#464 id=464 data-nosnippet>464</a>        <span class="macro">assert!</span>(view.egui_paint_areas.is_empty(), <span class="string">"{view:?}"</span>);
+<a href=#465 id=465 data-nosnippet>465</a>        <span class="macro">assert!</span>(view.egui_input_areas.is_empty(), <span class="string">"{view:?}"</span>);
+<a href=#466 id=466 data-nosnippet>466</a>    }
+<a href=#467 id=467 data-nosnippet>467</a>
+<a href=#468 id=468 data-nosnippet>468</a>    <span class="attr">#[test]
+<a href=#469 id=469 data-nosnippet>469</a>    </span><span class="kw">fn </span>a_window_over_a_view_is_an_egui_paint_and_input_area() {
+<a href=#470 id=470 data-nosnippet>470</a>        <span class="kw">let </span>view = view_with(|ui| {
+<a href=#471 id=471 data-nosnippet>471</a>            <span class="kw">crate</span>::Window::new(<span class="string">"Over the view"</span>)
+<a href=#472 id=472 data-nosnippet>472</a>                .fixed_pos(pos2(<span class="number">100.0</span>, <span class="number">100.0</span>))
+<a href=#473 id=473 data-nosnippet>473</a>                .show(ui.ctx(), |ui| ui.label(<span class="string">"Hello"</span>));
+<a href=#474 id=474 data-nosnippet>474</a>        })
+<a href=#475 id=475 data-nosnippet>475</a>        .expect(<span class="string">"shown"</span>);
+<a href=#476 id=476 data-nosnippet>476</a>        <span class="macro">assert_eq!</span>(view.egui_paint_areas.len(), <span class="number">1</span>, <span class="string">"{view:?}"</span>);
+<a href=#477 id=477 data-nosnippet>477</a>        <span class="macro">assert!</span>(
+<a href=#478 id=478 data-nosnippet>478</a>            view.egui_paint_areas[<span class="number">0</span>].contains(pos2(<span class="number">110.0</span>, <span class="number">110.0</span>)),
+<a href=#479 id=479 data-nosnippet>479</a>            <span class="string">"{view:?}"
+<a href=#480 id=480 data-nosnippet>480</a>        </span>);
+<a href=#481 id=481 data-nosnippet>481</a>        <span class="comment">// The window's own interact rect covers all of its contents, and its resize handles
+<a href=#482 id=482 data-nosnippet>482</a>        // reach a little past them, so one input area contains the whole paint area.
+<a href=#483 id=483 data-nosnippet>483</a>        </span><span class="macro">assert!</span>(
+<a href=#484 id=484 data-nosnippet>484</a>            view.egui_input_areas
+<a href=#485 id=485 data-nosnippet>485</a>                .iter()
+<a href=#486 id=486 data-nosnippet>486</a>                .any(|area| area.contains_rect(view.egui_paint_areas[<span class="number">0</span>])),
+<a href=#487 id=487 data-nosnippet>487</a>            <span class="string">"{view:?}"
+<a href=#488 id=488 data-nosnippet>488</a>        </span>);
+<a href=#489 id=489 data-nosnippet>489</a>    }
+<a href=#490 id=490 data-nosnippet>490</a>
+<a href=#491 id=491 data-nosnippet>491</a>    <span class="attr">#[test]
+<a href=#492 id=492 data-nosnippet>492</a>    </span><span class="kw">fn </span>a_modal_takes_all_the_input_of_a_view() {
+<a href=#493 id=493 data-nosnippet>493</a>        <span class="kw">let </span>view = view_with(|ui| {
+<a href=#494 id=494 data-nosnippet>494</a>            <span class="kw">crate</span>::Modal::new(Id::unique(<span class="string">"modal"</span>)).show(ui.ctx(), |ui| ui.label(<span class="string">"Modal"</span>));
+<a href=#495 id=495 data-nosnippet>495</a>        })
+<a href=#496 id=496 data-nosnippet>496</a>        .expect(<span class="string">"shown"</span>);
+<a href=#497 id=497 data-nosnippet>497</a>        <span class="macro">assert!</span>(view.egui_input_areas.contains(<span class="kw-2">&amp;</span>view.visible), <span class="string">"{view:?}"</span>);
+<a href=#498 id=498 data-nosnippet>498</a>        <span class="macro">assert!</span>(view.view_input_areas().is_empty(), <span class="string">"{view:?}"</span>);
+<a href=#499 id=499 data-nosnippet>499</a>    }
+<a href=#500 id=500 data-nosnippet>500</a>
+<a href=#501 id=501 data-nosnippet>501</a>    <span class="attr">#[test]
+<a href=#502 id=502 data-nosnippet>502</a>    </span><span class="kw">fn </span>only_a_view_below_clears_its_rect() {
+<a href=#503 id=503 data-nosnippet>503</a>        <span class="kw">let </span>clears = |view: EmbeddedView| {
+<a href=#504 id=504 data-nosnippet>504</a>            <span class="kw">let </span>ctx = Context::default();
+<a href=#505 id=505 data-nosnippet>505</a>            <span class="kw">let </span><span class="kw-2">mut </span>output = ctx.run_ui(RawInput::default(), |ui| {
+<a href=#506 id=506 data-nosnippet>506</a>                ui.add(view.size(vec2(<span class="number">100.0</span>, <span class="number">100.0</span>)));
+<a href=#507 id=507 data-nosnippet>507</a>            });
+<a href=#508 id=508 data-nosnippet>508</a>            output.textures_delta.clear();
+<a href=#509 id=509 data-nosnippet>509</a>            <span class="macro">assert_eq!</span>(output.platform_output.embedded_views[<span class="number">0</span>].side, view.side);
+<a href=#510 id=510 data-nosnippet>510</a>            output
+<a href=#511 id=511 data-nosnippet>511</a>                .shapes
+<a href=#512 id=512 data-nosnippet>512</a>                .iter()
+<a href=#513 id=513 data-nosnippet>513</a>                .any(|shape| <span class="macro">matches!</span>(shape.shape, epaint::Shape::Clear(<span class="kw">_</span>)))
+<a href=#514 id=514 data-nosnippet>514</a>        };
+<a href=#515 id=515 data-nosnippet>515</a>        <span class="kw">let </span>view = EmbeddedView::new(Id::unique(<span class="string">"view"</span>));
+<a href=#516 id=516 data-nosnippet>516</a>        <span class="macro">assert!</span>(clears(view));
+<a href=#517 id=517 data-nosnippet>517</a>        <span class="macro">assert!</span>(!clears(view.clear(<span class="bool-val">false</span>)));
+<a href=#518 id=518 data-nosnippet>518</a>        <span class="macro">assert!</span>(!clears(view.above()));
+<a href=#519 id=519 data-nosnippet>519</a>        <span class="macro">assert!</span>(clears(view.above().clear(<span class="bool-val">true</span>)));
+<a href=#520 id=520 data-nosnippet>520</a>    }
+<a href=#521 id=521 data-nosnippet>521</a>
+<a href=#522 id=522 data-nosnippet>522</a>    <span class="attr">#[test]
+<a href=#523 id=523 data-nosnippet>523</a>    </span><span class="kw">fn </span>a_view_in_an_invisible_ui_is_not_shown() {
+<a href=#524 id=524 data-nosnippet>524</a>        <span class="kw">let </span>ctx = Context::default();
+<a href=#525 id=525 data-nosnippet>525</a>        <span class="kw">let </span><span class="kw-2">mut </span>output = ctx.run_ui(RawInput::default(), |ui| {
+<a href=#526 id=526 data-nosnippet>526</a>            ui.set_invisible();
+<a href=#527 id=527 data-nosnippet>527</a>            ui.add(EmbeddedView::new(Id::unique(<span class="string">"view"</span>)).size(vec2(<span class="number">400.0</span>, <span class="number">300.0</span>)));
+<a href=#528 id=528 data-nosnippet>528</a>        });
+<a href=#529 id=529 data-nosnippet>529</a>        output.textures_delta.clear();
+<a href=#530 id=530 data-nosnippet>530</a>        <span class="macro">assert!</span>(output.platform_output.embedded_views.is_empty());
+<a href=#531 id=531 data-nosnippet>531</a>    }
+<a href=#532 id=532 data-nosnippet>532</a>
+<a href=#533 id=533 data-nosnippet>533</a>    <span class="attr">#[test]
+<a href=#534 id=534 data-nosnippet>534</a>    </span><span class="kw">fn </span>a_clipped_out_view_is_not_shown() {
+<a href=#535 id=535 data-nosnippet>535</a>        <span class="kw">let </span>ctx = Context::default();
+<a href=#536 id=536 data-nosnippet>536</a>        <span class="kw">let </span><span class="kw-2">mut </span>output = ctx.run_ui(RawInput::default(), |ui| {
+<a href=#537 id=537 data-nosnippet>537</a>            ui.set_clip_rect(Rect::from_min_size(pos2(<span class="number">0.0</span>, <span class="number">0.0</span>), vec2(<span class="number">10.0</span>, <span class="number">10.0</span>)));
+<a href=#538 id=538 data-nosnippet>538</a>            ui.add_space(<span class="number">100.0</span>);
+<a href=#539 id=539 data-nosnippet>539</a>            ui.add(EmbeddedView::new(Id::unique(<span class="string">"view"</span>)).size(vec2(<span class="number">400.0</span>, <span class="number">300.0</span>)));
+<a href=#540 id=540 data-nosnippet>540</a>        });
+<a href=#541 id=541 data-nosnippet>541</a>        output.textures_delta.clear();
+<a href=#542 id=542 data-nosnippet>542</a>        <span class="macro">assert!</span>(output.platform_output.embedded_views.is_empty());
+<a href=#543 id=543 data-nosnippet>543</a>    }
+<a href=#544 id=544 data-nosnippet>544</a>
+<a href=#545 id=545 data-nosnippet>545</a>    <span class="doccomment">/// Runs three passes of `add` and returns the views of the last one.
+<a href=#546 id=546 data-nosnippet>546</a>    </span><span class="kw">fn </span>views_of(<span class="kw-2">mut </span>add: <span class="kw">impl </span>FnMut(<span class="kw-2">&amp;mut </span><span class="kw">crate</span>::Ui)) -&gt; Vec&lt;EmbeddedViewOutput&gt; {
+<a href=#547 id=547 data-nosnippet>547</a>        <span class="kw">let </span>ctx = Context::default();
+<a href=#548 id=548 data-nosnippet>548</a>        <span class="kw">let </span><span class="kw-2">mut </span>views = Vec::new();
+<a href=#549 id=549 data-nosnippet>549</a>        <span class="kw">for _ in </span><span class="number">0</span>..<span class="number">3 </span>{
+<a href=#550 id=550 data-nosnippet>550</a>            <span class="kw">let </span>input = RawInput {
+<a href=#551 id=551 data-nosnippet>551</a>                screen_rect: <span class="prelude-val">Some</span>(Rect::from_min_size(pos2(<span class="number">0.0</span>, <span class="number">0.0</span>), vec2(<span class="number">800.0</span>, <span class="number">600.0</span>))),
+<a href=#552 id=552 data-nosnippet>552</a>                ..Default::default()
+<a href=#553 id=553 data-nosnippet>553</a>            };
+<a href=#554 id=554 data-nosnippet>554</a>            <span class="kw">let </span><span class="kw-2">mut </span>full_output = ctx.run_ui(input, |ui| add(ui));
+<a href=#555 id=555 data-nosnippet>555</a>            full_output.textures_delta.clear();
+<a href=#556 id=556 data-nosnippet>556</a>            views = full_output.platform_output.embedded_views;
+<a href=#557 id=557 data-nosnippet>557</a>        }
+<a href=#558 id=558 data-nosnippet>558</a>        views
+<a href=#559 id=559 data-nosnippet>559</a>    }
+<a href=#560 id=560 data-nosnippet>560</a>
+<a href=#561 id=561 data-nosnippet>561</a>    <span class="attr">#[test]
+<a href=#562 id=562 data-nosnippet>562</a>    </span><span class="kw">fn </span>a_view_in_a_transformed_layer_is_reported_where_it_is_on_screen() {
+<a href=#563 id=563 data-nosnippet>563</a>        <span class="kw">let </span>layer = LayerId::new(Order::Middle, Id::unique(<span class="string">"moved"</span>));
+<a href=#564 id=564 data-nosnippet>564</a>        <span class="kw">let </span>to_global = emath::TSTransform::new(vec2(<span class="number">100.0</span>, <span class="number">50.0</span>), <span class="number">2.0</span>);
+<a href=#565 id=565 data-nosnippet>565</a>        <span class="kw">let </span>views = views_of(|ui| {
+<a href=#566 id=566 data-nosnippet>566</a>            ui.ctx().set_transform_layer(layer, to_global);
+<a href=#567 id=567 data-nosnippet>567</a>            <span class="kw">crate</span>::Area::new(layer.id)
+<a href=#568 id=568 data-nosnippet>568</a>                .order(layer.order)
+<a href=#569 id=569 data-nosnippet>569</a>                .fixed_pos(pos2(<span class="number">10.0</span>, <span class="number">20.0</span>))
+<a href=#570 id=570 data-nosnippet>570</a>                .show(ui.ctx(), |ui| {
+<a href=#571 id=571 data-nosnippet>571</a>                    ui.add(EmbeddedView::new(Id::unique(<span class="string">"view"</span>)).size(vec2(<span class="number">100.0</span>, <span class="number">80.0</span>)));
+<a href=#572 id=572 data-nosnippet>572</a>                });
+<a href=#573 id=573 data-nosnippet>573</a>        });
+<a href=#574 id=574 data-nosnippet>574</a>        <span class="kw">let </span>in_layer = Rect::from_min_size(pos2(<span class="number">10.0</span>, <span class="number">20.0</span>), vec2(<span class="number">100.0</span>, <span class="number">80.0</span>));
+<a href=#575 id=575 data-nosnippet>575</a>        <span class="macro">assert_eq!</span>(views[<span class="number">0</span>].rect, to_global * in_layer, <span class="string">"{views:?}"</span>);
+<a href=#576 id=576 data-nosnippet>576</a>        <span class="macro">assert_eq!</span>(views[<span class="number">0</span>].visible, to_global * in_layer, <span class="string">"{views:?}"</span>);
+<a href=#577 id=577 data-nosnippet>577</a>    }
+<a href=#578 id=578 data-nosnippet>578</a>
+<a href=#579 id=579 data-nosnippet>579</a>    <span class="attr">#[test]
+<a href=#580 id=580 data-nosnippet>580</a>    </span><span class="kw">fn </span>a_button_put_over_a_view_in_its_own_layer_is_not_reported() {
+<a href=#581 id=581 data-nosnippet>581</a>        <span class="kw">let </span>button = Rect::from_min_size(pos2(<span class="number">50.0</span>, <span class="number">50.0</span>), vec2(<span class="number">80.0</span>, <span class="number">20.0</span>));
+<a href=#582 id=582 data-nosnippet>582</a>        <span class="kw">let </span>view = view_with(|ui| {
+<a href=#583 id=583 data-nosnippet>583</a>            ui.put(button, <span class="kw">crate</span>::Button::new(<span class="string">"Over the view"</span>));
+<a href=#584 id=584 data-nosnippet>584</a>        })
+<a href=#585 id=585 data-nosnippet>585</a>        .expect(<span class="string">"shown"</span>);
+<a href=#586 id=586 data-nosnippet>586</a>        <span class="comment">// Neither as painted over the view nor as taking its input: the two lists agree.
+<a href=#587 id=587 data-nosnippet>587</a>        </span><span class="macro">assert!</span>(view.egui_paint_areas.is_empty(), <span class="string">"{view:?}"</span>);
+<a href=#588 id=588 data-nosnippet>588</a>        <span class="macro">assert!</span>(view.egui_input_areas.is_empty(), <span class="string">"{view:?}"</span>);
+<a href=#589 id=589 data-nosnippet>589</a>    }
+<a href=#590 id=590 data-nosnippet>590</a>
+<a href=#591 id=591 data-nosnippet>591</a>    <span class="attr">#[test]
+<a href=#592 id=592 data-nosnippet>592</a>    </span><span class="kw">fn </span>a_view_in_a_layer_that_is_not_an_area_knows_what_is_above_it() {
+<a href=#593 id=593 data-nosnippet>593</a>        <span class="kw">let </span>layer = LayerId::new(Order::Background, Id::unique(<span class="string">"not an area"</span>));
+<a href=#594 id=594 data-nosnippet>594</a>        <span class="kw">let </span>views = views_of(|ui| {
+<a href=#595 id=595 data-nosnippet>595</a>            ui.scope_builder(<span class="kw">crate</span>::UiBuilder::new().layer_id(layer), |ui| {
+<a href=#596 id=596 data-nosnippet>596</a>                ui.add(EmbeddedView::new(Id::unique(<span class="string">"view"</span>)).size(vec2(<span class="number">400.0</span>, <span class="number">300.0</span>)));
+<a href=#597 id=597 data-nosnippet>597</a>            });
+<a href=#598 id=598 data-nosnippet>598</a>            <span class="kw">crate</span>::Window::new(<span class="string">"Over the view"</span>)
+<a href=#599 id=599 data-nosnippet>599</a>                .fixed_pos(pos2(<span class="number">100.0</span>, <span class="number">100.0</span>))
+<a href=#600 id=600 data-nosnippet>600</a>                .show(ui.ctx(), |ui| ui.label(<span class="string">"Hello"</span>));
+<a href=#601 id=601 data-nosnippet>601</a>        });
+<a href=#602 id=602 data-nosnippet>602</a>        <span class="macro">assert_eq!</span>(views[<span class="number">0</span>].egui_paint_areas.len(), <span class="number">1</span>, <span class="string">"{views:?}"</span>);
+<a href=#603 id=603 data-nosnippet>603</a>        <span class="macro">assert!</span>(!views[<span class="number">0</span>].egui_input_areas.is_empty(), <span class="string">"{views:?}"</span>);
+<a href=#604 id=604 data-nosnippet>604</a>    }
+<a href=#605 id=605 data-nosnippet>605</a>
+<a href=#606 id=606 data-nosnippet>606</a>    <span class="attr">#[test]
+<a href=#607 id=607 data-nosnippet>607</a>    </span><span class="kw">fn </span>painting_to_a_layer_in_front_that_is_not_an_area_is_a_paint_area() {
+<a href=#608 id=608 data-nosnippet>608</a>        <span class="comment">// Like the preview of a drag-and-drop.
+<a href=#609 id=609 data-nosnippet>609</a>        </span><span class="kw">let </span>painted = Rect::from_min_size(pos2(<span class="number">50.0</span>, <span class="number">50.0</span>), vec2(<span class="number">40.0</span>, <span class="number">30.0</span>));
+<a href=#610 id=610 data-nosnippet>610</a>        <span class="kw">let </span>view = view_with(|ui| {
+<a href=#611 id=611 data-nosnippet>611</a>            <span class="kw">let </span>layer = LayerId::new(Order::Tooltip, Id::unique(<span class="string">"preview"</span>));
+<a href=#612 id=612 data-nosnippet>612</a>            ui.ctx()
+<a href=#613 id=613 data-nosnippet>613</a>                .layer_painter(layer)
+<a href=#614 id=614 data-nosnippet>614</a>                .rect_filled(painted, <span class="number">0.0</span>, <span class="kw">crate</span>::Color32::RED);
+<a href=#615 id=615 data-nosnippet>615</a>        })
+<a href=#616 id=616 data-nosnippet>616</a>        .expect(<span class="string">"shown"</span>);
+<a href=#617 id=617 data-nosnippet>617</a>        <span class="macro">assert_eq!</span>(view.egui_paint_areas.len(), <span class="number">1</span>, <span class="string">"{view:?}"</span>);
+<a href=#618 id=618 data-nosnippet>618</a>        <span class="macro">assert!</span>(view.egui_paint_areas[<span class="number">0</span>].contains_rect(painted), <span class="string">"{view:?}"</span>);
+<a href=#619 id=619 data-nosnippet>619</a>        <span class="macro">assert!</span>(view.egui_input_areas.is_empty(), <span class="string">"{view:?}"</span>);
+<a href=#620 id=620 data-nosnippet>620</a>    }
+<a href=#621 id=621 data-nosnippet>621</a>}
+</code></pre></div></section></main></body></html>

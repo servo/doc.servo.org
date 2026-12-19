@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["RUBBER_BAND_TIME","TOUCH_MAX_STRETCH","TOUCH_RUBBER_BAND_SLOPE","TRACKPAD_MAX_STRETCH","TRACKPAD_RUBBER_BAND_SLOPE"],"fn":["critically_damped_spring_step","rubber_band_drag","scroll_bounds"],"struct":["AxisPhysics","WheelScroll"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["AtomKind"],"struct":["AtomPaintArgs","IntoSizedArgs","IntoSizedResult"],"type":["AtomClosure","AtomPaint"]};

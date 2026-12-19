@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["invisible_char","is_breaking_space","is_cjk","is_cjk_break_allowed","is_cjk_ideograph","is_combining_mark","is_kana"]};

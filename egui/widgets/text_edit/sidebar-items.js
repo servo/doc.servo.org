@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["builder","completion","output","state","text_buffer"],"struct":["CompletionOutput","CompletionPopup","CompletionQuery","Suggestion","TextEdit","TextEditOutput","TextEditState"],"trait":["TextBuffer"]};

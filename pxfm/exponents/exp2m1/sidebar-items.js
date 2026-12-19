@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["LN2H","LN2L","LN2_F128"],"fn":["dyadic_div_small","exp2m1_accurate","exp2m1_accurate_tiny_dd","exp2m1_dyadic","exp2m1_fma_impl","exp2m1_gen","exp_2","exp_m1_dyadic_reduced","exp_m1_table","expm1_dyadic_small","expm1_tab_small","f_exp2m1","q_2"],"static":["EXP2M1_TZ","EXP_M1_2_TABLE1","EXP_M1_2_TABLE2"]};

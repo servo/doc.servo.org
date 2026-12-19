@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["JpegScale","PngCompression"],"mod":["decoder","encoder"],"struct":["DecoderOptions","EncoderOptions"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"struct":["PaddingU16","RectU16","SizeU16"]};

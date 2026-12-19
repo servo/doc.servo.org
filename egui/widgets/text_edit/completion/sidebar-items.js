@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["consume_unmodified_key","word_range_before_cursor"],"struct":["CompletionOutput","CompletionPopup","CompletionQuery","CompletionState","PopupKeys","Suggestion"]};

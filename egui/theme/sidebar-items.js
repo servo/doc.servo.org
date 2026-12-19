@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["default_style","style_provider","themes"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["GenericImageDecoder","ImageFormat"],"fn":["decode_animated_image","decode_static_image"],"struct":["DefaultImageCodec"]};

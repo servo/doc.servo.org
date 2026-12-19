@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["FadeOut"],"struct":["DelayedHighlight","Interaction"]};

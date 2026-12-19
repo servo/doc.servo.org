@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["clear_descendant_data","clear_state_after_traversing","compute_before_change_style","compute_style","invalidate_shadow_host_children","note_children","notify_paint_worklet","recalc_style_at","resolve_style"],"struct":["ComputeStyleResult","PreTraverseToken"],"trait":["DomTraversal"],"type":["UndisplayedStyleCache"]};

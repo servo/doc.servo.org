@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["Request","Response","StorageManagerRequest","StorageManagerResponse"],"struct":["ClientStorageProtocol"],"type":["ClientStorageConnection","ToBackend","ToClient"]};

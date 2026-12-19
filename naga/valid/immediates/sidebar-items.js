@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["ImmediateUsage"],"struct":["ImmediateSlots","ImmediateSlotsOverflowError"]};

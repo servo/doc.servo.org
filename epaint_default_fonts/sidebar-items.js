@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["EGUI_ICONS","EMOJI_ICON","HACK_REGULAR","NOTO_EMOJI_REGULAR","UBUNTU_LIGHT"],"mod":["special_emojis"]};

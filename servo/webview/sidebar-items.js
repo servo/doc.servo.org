@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MINIMUM_WEBVIEW_SIZE"],"enum":["Cursor"],"struct":["CustomCursorImage","ServoRendererWebView","WebView","WebViewBuilder","WebViewInner"]};

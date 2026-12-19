@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["sincosf_eval","sincosf_eval_fma","sincospif_eval","sincospif_eval_fma"],"static":["SIN_COS_K_PI_OVER32"],"struct":["SinCosf"]};

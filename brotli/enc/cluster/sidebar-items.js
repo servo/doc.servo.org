@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["BrotliClusterHistograms","BrotliCompareAndPushToQueue","BrotliHistogramBitCostDistance","BrotliHistogramCombine","BrotliHistogramReindex","BrotliHistogramRemap","ClusterCostDiff","HistogramPairIsLess","try_cluster_histograms","try_histogram_reindex"],"struct":["HistogramPair"]};

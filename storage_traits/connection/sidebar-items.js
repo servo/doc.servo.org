@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["CLOSED"],"enum":["Status","ToBackend","ToClient"],"fn":["fail"],"struct":["CloseOnDrop","Connection","RequestId","State"],"trait":["Protocol"],"type":["ResponseHandler"]};

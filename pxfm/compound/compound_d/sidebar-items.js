@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["ERR_EXP"],"fn":["compound_slow","f_compound"],"static":["ERR_SLOPE"]};

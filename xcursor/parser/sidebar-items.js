@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_IMAGE_BYTES","MAX_INITIAL_IMAGES","MAX_PREALLOC_BYTES","READ_CHUNK_BYTES"],"fn":["parse_header","parse_img","parse_toc","parse_xcursor","parse_xcursor_stream","rgba_to_argb"],"struct":["Image","Toc"],"trait":["StreamExt"]};

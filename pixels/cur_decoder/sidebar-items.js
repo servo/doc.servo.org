@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_PIXELS_HEIGHT","MAX_PIXELS_WIDTH"],"struct":["RustIcoDecoder"]};

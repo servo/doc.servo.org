@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["decode_fixed_width","encode_fixed_width"],"struct":["FixedWidthInt","FixedWidthPolynomial","FixedWidthVector"],"trait":["FixedWidthSize"]};

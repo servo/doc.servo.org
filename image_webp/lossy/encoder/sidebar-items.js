@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["encode_frame_lossy","get_coeffs0_from_block"],"struct":["Complexity","Luma16x16Coeffs","MacroblockInfo","QuantizationIndices","Vp8Encoder"],"type":["ChromaCoeffs","LumaYCoeffs"]};

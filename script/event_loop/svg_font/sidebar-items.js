@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["fallback_descriptor","font_to_fontdescriptor","fontfamily_to_singlefontfamily","get_or_load_font"],"struct":["SvgFontResolver"]};

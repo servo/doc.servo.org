@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["open_resource_protocol_file","resource_root_dir_path"],"static":["CMD_RESOURCE_DIR"]};

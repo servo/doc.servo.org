@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["POWI_HAS_RECIP","POWI_MAX_NEG","POWI_MAX_POS"],"fn":["f_pow","f_powi","f_powi_hard","f_powi_underflow","f_powi_underflow_exact","is_odd_exponent","odd_parts","pow","pow_exp10_fallback","pow_exp2_fallback","pow_inverse_sqrt","pow_out_of_range","pow_rational128","pow_rounding_boundary","round_pow_dyadic","rsqrt_midpoint_above_root"]};

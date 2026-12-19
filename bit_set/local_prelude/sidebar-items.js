@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["Ordering"],"mod":["cmp","fmt","hash","iter"],"struct":["BitVec","Blocks","Chain","Enumerate","Repeat","Skip","Take"],"trait":["BitBlock","FromIterator"]};

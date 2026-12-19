@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["TextEditCursorPurpose"],"struct":["TextEditState"],"type":["TextEditUndoer"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["PNG_SIGNATURE"],"struct":["IconDir","IconDirEntry"]};

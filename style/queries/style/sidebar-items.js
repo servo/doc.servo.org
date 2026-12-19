@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["StyleFeature","StyleFeatureValue"],"struct":["StyleFeaturePlain","StyleQueryTest"],"type":["StyleQuery"]};

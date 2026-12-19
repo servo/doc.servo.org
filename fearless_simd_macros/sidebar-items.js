@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"attr":["simd"],"fn":["argument_binding","expand","has_conditional_attributes","is_attribute","reject_conditional_attributes","reject_unsupported_attributes","reject_unsupported_signature","validate_token_carrier"],"struct":["InferImplTrait"]};

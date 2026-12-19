@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["_IMPL_DOMOBJECT_FOR_CSSStyleProperties"],"macro":[["css_properties",1]],"struct":["CSSStyleProperties"]};

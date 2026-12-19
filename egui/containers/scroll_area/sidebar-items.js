@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["DragScroll","ScrollBarVisibility"],"fn":["has_scrolling_ancestor","paint_fade_areas_impl"],"struct":["Prepared","ScrollArea","ScrollAreaOutput","ScrollSource","ScrollingToTarget","State"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"struct":["InterfacesAdded","InterfacesAddedArgs","InterfacesAddedIterator","InterfacesAddedStream","InterfacesRemoved","InterfacesRemovedArgs","InterfacesRemovedIterator","InterfacesRemovedStream","ObjectManager","ObjectManagerProxy","ObjectManagerProxyBlocking"],"trait":["ObjectManagerSignals"],"type":["ManagedObjects"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["IMMEDIATE_VIEWPORT_RENDERER"],"enum":["RootUi"],"fn":["flatten_labelled_by","is_accesskit_visible","warn_if_rect_changes_id"],"struct":["Context","ContextImpl","RepaintCause","RequestRepaintInfo","ViewportRepaintInfo","ViewportState","WrappedTextureManager"]};

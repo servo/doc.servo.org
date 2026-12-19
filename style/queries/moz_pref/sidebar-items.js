@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["BoolValue","MozPrefFeatureValue"],"struct":["MozPrefFeature"],"type":["ComputedMozPrefFeatureValue","SpecifiedMozPrefFeatureValue"]};

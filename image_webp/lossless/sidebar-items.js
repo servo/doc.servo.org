@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["CODE_LENGTH_CODES","CODE_LENGTH_CODE_ORDER","DISTANCE_MAP"],"mod":["decoder","encoder"]};

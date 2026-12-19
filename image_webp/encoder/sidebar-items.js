@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["ColorType","EncodingError"],"fn":["chunk_size","encode_alpha_lossless","write_chunk"],"struct":["WebPEncoder"]};

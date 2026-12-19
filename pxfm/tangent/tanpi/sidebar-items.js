@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["f_tanpi","tanpi_accurate","tanpi_dyadic","tanpi_eval","tanpi_eval_128","tanpi_fma_impl","tanpi_gen_impl","tanpi_tiny"]};

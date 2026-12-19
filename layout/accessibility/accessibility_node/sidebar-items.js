@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["au_rect_to_accesskit_rect","name_from_author","role_from_role_attribute","scroll_offset_to_affine"],"static":["HTML_ELEMENT_ROLE_MAPPINGS","NAME_FROM_AUTHOR_ROLES","NAME_FROM_CONTENTS_ROLES"],"struct":["AccessibilityNode","AccessibilityNodeIterator","DirtyState","Flags","LocalAccessibilityDamage"]};

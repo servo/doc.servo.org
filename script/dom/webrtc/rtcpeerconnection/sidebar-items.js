@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["_IMPL_DOMOBJECT_FOR_RTCPeerConnection"],"enum":["Operation"],"struct":["ChainedOperation","ChainedPromiseHandler","OperationPromiseFulfillmentHandler","OperationPromiseRejectionHandler","RTCPeerConnection","RTCSignaller","RootedOperation"]};

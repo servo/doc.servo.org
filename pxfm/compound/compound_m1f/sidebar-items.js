@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["as_compoundm1f_special","compound_m1f_edge","compoundf_expf_poly","f_compound_m1f"]};

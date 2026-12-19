@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["BeautifyFileType"],"fn":["create_output_file","create_output_file_in_directory","create_temp_files","execute_js_beautify","unminified_source_output_directory","unminify_js"],"struct":["ScriptSource"]};

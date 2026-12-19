@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["bigint","compound_core","compound_d","compound_m1","compound_m1f","compound_rootn_m1","compound_rootn_m1f","compoundf","powm1","powm1f"]};

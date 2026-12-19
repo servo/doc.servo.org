@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["POW_EXP_RHO0","POW_EXP_RHO3"],"fn":["exp_dd_fast","exp_dyadic","exp_dyadic_poly","exp_poly_1","log_poly_1","pow_exp_core","pow_log_1","round_scaled_dd"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["POWM1F_ULPS"],"fn":["f_powm1f","powm1_exp2m1_fast","powm1f_edge","powm1f_log2_fast","powm1f_slow","powm1f_special"]};

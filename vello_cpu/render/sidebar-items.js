@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DEFAULT_GLYPH_ATLAS_SIZE"],"enum":["PixelFormat"],"struct":["ImageRegistry","RasterizerSettings","RenderContext","RenderSettings","Resources"],"type":["TargetInit"]};

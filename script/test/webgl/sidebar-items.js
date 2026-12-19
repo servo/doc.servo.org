@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["HALF_FLOAT","HALF_FLOAT_OES"],"enum":["GlType","TexFormat","WebGLVersion"],"fn":["effective_half_float_internal_format","effective_type"]};

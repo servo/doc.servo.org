@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["f_tanhf","tanhf_fma_impl","tanhf_gen"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["log_td","log_td_horner","log_td_poly","log_td_reduce"]};

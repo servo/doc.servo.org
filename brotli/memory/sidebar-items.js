@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["alloc_default","try_alloc_cell","try_copy_slice"],"struct":["AllocError","AllocatedStackMemory","CheckedAllocator","StackAllocator"],"trait":["Allocator","SliceWrapper","SliceWrapperMut"]};

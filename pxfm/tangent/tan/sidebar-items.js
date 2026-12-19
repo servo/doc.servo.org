@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["TAN_RED_ERR"],"fn":["f_tan","tan_accurate","tan_dyadic","tan_eval_b","tan_eval_dd","tan_fma_impl","tan_gen_impl","tan_small_accurate"]};

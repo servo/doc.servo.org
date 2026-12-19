@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["BMP_HEADER_LEN","MAX_PIXELS","MIN_HEIGHT","MIN_WIDTH"],"struct":["IconImage","ImageStats"]};
